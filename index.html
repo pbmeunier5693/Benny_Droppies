@@ -6,8 +6,6 @@
     <title>Benny & Stanny Care Tracker</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Gun.js Zero-Setup Peer-to-Peer Cloud Sync -->
-    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,21 +67,27 @@
 <body class="min-h-screen pb-32 antialiased selection:bg-amber-200">
 
     <!-- PRIVATE HOUSEHOLD CODE LOCK SCREEN -->
-    <div id="household-lock-screen" class="fixed inset-0 z-50 bg-warm-50 flex items-center justify-center p-4">
-        <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xl">
+    <div id="household-lock-screen" class="fixed inset-0 z-50 bg-warm-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xl my-auto">
             <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20 mx-auto mb-4">
                 <i class="ph-fill ph-lock-key text-3xl"></i>
             </div>
             <h1 class="font-display font-extrabold text-xl text-center text-warm-900">Benny & Stanny Tracker</h1>
             <p class="text-xs text-stone-500 text-center mt-1.5 mb-6 leading-relaxed">
-                Enter your shared Household Code so both phones automatically sync your dogs' daily logs in real time.
+                Enter your shared Household Code so both phones automatically sync your dogs' daily logs over HTTPS in real time.
             </p>
 
             <form id="household-unlock-form" class="space-y-4">
                 <div>
-                    <label for="household-code-input" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                        Private Household Code
-                    </label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="household-code-input" class="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                            Private Household Code
+                        </label>
+                        <button type="button" id="generate-code-btn" class="text-[11px] font-display font-bold text-amber-700 hover:text-amber-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-amber-50 transition">
+                            <i class="ph-bold ph-shuffle text-xs"></i>
+                            <span>Generate Random Code</span>
+                        </button>
+                    </div>
                     <input
                         type="text"
                         id="household-code-input"
@@ -91,12 +95,12 @@
                         autocomplete="off"
                         autocapitalize="characters"
                         required
-                        class="w-full px-4 py-3.5 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-amber-500 focus:outline-none font-display font-bold text-base tracking-wide text-stone-900 uppercase"
+                        class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-amber-500 focus:outline-none font-display font-bold text-base tracking-wide text-stone-900 uppercase"
                     />
                     <p id="household-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
                 </div>
 
-                <button type="submit" id="household-unlock-btn" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                <button type="submit" id="household-unlock-btn" class="w-full min-h-[48px] py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-2">
                     <i class="ph-bold ph-lock-open text-base"></i>
                     <span>Unlock Household Logs</span>
                 </button>
@@ -104,7 +108,7 @@
 
             <div class="mt-5 pt-4 border-t border-stone-100 text-center">
                 <p class="text-[11px] text-stone-400 leading-relaxed">
-                    Use the exact same code on both of your phones. Not case-sensitive and stays remembered on this device.
+                    Entering the exact same code on both phones links them automatically—no accounts or passwords needed.
                 </p>
             </div>
         </div>
@@ -123,16 +127,16 @@
                         <p class="text-xs text-stone-500">Your name stamps every task you log</p>
                     </div>
                 </div>
-                <button id="close-profile-modal-btn" class="p-2 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition" aria-label="Close modal">
+                <button id="close-profile-modal-btn" class="min-w-[40px] min-h-[40px] p-2 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition flex items-center justify-center" aria-label="Close modal">
                     <i class="ph-bold ph-x text-lg"></i>
                 </button>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 mb-4">
-                <button type="button" data-preset="Husband" class="preset-name-btn py-3 px-4 rounded-2xl border-2 border-stone-200 font-display font-semibold text-stone-700 hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-center gap-2">
+                <button type="button" data-preset="Husband" class="preset-name-btn min-h-[48px] py-3 px-4 rounded-2xl border-2 border-stone-200 font-display font-semibold text-stone-700 hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-center gap-2">
                     <i class="ph-fill ph-user text-amber-600"></i> Husband
                 </button>
-                <button type="button" data-preset="Wife" class="preset-name-btn py-3 px-4 rounded-2xl border-2 border-stone-200 font-display font-semibold text-stone-700 hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-center gap-2">
+                <button type="button" data-preset="Wife" class="preset-name-btn min-h-[48px] py-3 px-4 rounded-2xl border-2 border-stone-200 font-display font-semibold text-stone-700 hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-center gap-2">
                     <i class="ph-fill ph-user text-rose-500"></i> Wife
                 </button>
             </div>
@@ -140,10 +144,10 @@
             <div class="relative mb-4">
                 <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Or enter your name</label>
                 <input type="text" id="custom-name-input" placeholder="e.g., Alex or Sam" maxlength="20"
-                    class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-amber-500 focus:outline-none font-medium text-stone-800">
+                    class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-amber-500 focus:outline-none font-medium text-stone-800">
             </div>
 
-            <button id="save-profile-btn" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-display font-bold shadow-md shadow-amber-500/20 transition">
+            <button id="save-profile-btn" class="w-full min-h-[48px] py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-display font-bold shadow-md shadow-amber-500/20 transition">
                 Save & Continue
             </button>
 
@@ -153,8 +157,29 @@
                     <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Household Code</div>
                     <div id="modal-household-code-display" class="text-xs font-display font-bold text-stone-700 truncate">••••••</div>
                 </div>
-                <button type="button" id="lock-household-btn" class="shrink-0 px-3 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-600 hover:text-rose-700 text-xs font-semibold transition flex items-center gap-1.5">
-                    <i class="ph-bold ph-lock-simple"></i> Lock / Change Code
+                <button type="button" id="lock-household-btn" class="shrink-0 min-h-[40px] px-3 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-600 hover:text-rose-700 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-lock-simple"></i> Switch / Lock
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Today Confirmation Modal (Replaces window.confirm) -->
+    <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-100 animate-pop">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+                <i class="ph-fill ph-arrow-counter-clockwise text-2xl"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-stone-900">Reset this day's tasks?</h3>
+            <p id="reset-modal-subtitle" class="text-xs text-stone-500 mt-1 mb-5 leading-relaxed">
+                This will clear all checkmarks and appetite notes for the selected date and sync the reset to both phones.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="cancel-reset-btn" class="min-h-[48px] py-3 px-4 rounded-2xl border border-stone-200 bg-stone-50 hover:bg-stone-100 font-display font-bold text-sm text-stone-700 transition">
+                    Cancel
+                </button>
+                <button type="button" id="confirm-reset-btn" class="min-h-[48px] py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 font-display font-bold text-sm text-white shadow-sm transition">
+                    Yes, Reset Day
                 </button>
             </div>
         </div>
@@ -166,7 +191,7 @@
             <i class="ph-fill ph-check-circle text-emerald-400 text-lg shrink-0"></i>
             <span id="toast-message" class="truncate">Task updated</span>
         </div>
-        <button id="toast-undo-btn" class="shrink-0 px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-amber-300 font-display font-bold text-xs uppercase tracking-wider transition">
+        <button id="toast-undo-btn" class="shrink-0 min-h-[36px] px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-amber-300 font-display font-bold text-xs uppercase tracking-wider transition">
             Undo
         </button>
     </div>
@@ -182,16 +207,17 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-warm-900 leading-tight truncate">Benny & Stanny</h1>
-                    <div class="flex items-center gap-1.5 text-xs text-stone-500 flex-wrap">
-                        <span id="sync-status-badge" class="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                    <div class="flex items-center gap-1.5 text-xs text-stone-500 flex-wrap mt-0.5">
+                        <!-- Live Sync Status Pill (Tap to retry if offline) -->
+                        <button type="button" id="sync-status-badge" onclick="triggerManualSync()" class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:opacity-80 transition" title="Tap to sync now">
                             <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                             <span id="sync-status-text">Live Sync</span>
-                        </span>
-                        <button type="button" id="manual-sync-btn" onclick="triggerManualSync()" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-stone-200/70 hover:bg-stone-300/70 text-[10px] font-bold text-stone-700 transition" title="Sync Now">
-                            <i id="manual-sync-icon" class="ph-bold ph-arrows-clockwise text-[10px]"></i>
-                            <span>Sync Now</span>
                         </button>
-                        <button type="button" id="header-code-pill" class="inline-flex items-center gap-0.5 font-semibold text-amber-800 hover:underline truncate">
+                        <button type="button" id="manual-sync-btn" onclick="triggerManualSync()" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-stone-200/80 hover:bg-stone-300/80 text-[10px] font-bold text-stone-700 transition" title="Sync Now">
+                            <i id="manual-sync-icon" class="ph-bold ph-arrows-clockwise text-[10px]"></i>
+                            <span>Sync</span>
+                        </button>
+                        <button type="button" id="header-code-pill" class="inline-flex items-center gap-0.5 font-semibold text-amber-800 hover:underline truncate" title="Switch or lock household">
                             <i class="ph-fill ph-lock-simple text-[10px]"></i>
                             <span id="header-code-label">Private</span>
                         </button>
@@ -200,7 +226,7 @@
             </div>
 
             <!-- Active User Pill Button -->
-            <button id="user-badge-btn" class="shrink-0 flex items-center gap-2 bg-white hover:bg-stone-50 border border-stone-200/90 px-3 py-2 rounded-2xl shadow-2xs transition">
+            <button id="user-badge-btn" class="shrink-0 min-h-[44px] flex items-center gap-2 bg-white hover:bg-stone-50 border border-stone-200/90 px-3 py-2 rounded-2xl shadow-2xs transition">
                 <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center" id="user-avatar-initial">?</div>
                 <span id="user-display-name" class="text-xs sm:text-sm font-semibold text-stone-800 max-w-[84px] truncate">Set Name</span>
                 <i class="ph ph-caret-down text-xs text-stone-400"></i>
@@ -211,29 +237,33 @@
         <!-- VIEW 1: DAILY TRACKER VIEW                                     -->
         <!-- ============================================================== -->
         <div id="view-daily">
-            <!-- Date Navigation Bar -->
-            <div class="bg-white rounded-2xl p-2 mb-4 border border-stone-200/70 shadow-2xs flex items-center justify-between">
-                <button id="prev-day-btn" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition" aria-label="Previous day">
+            <!-- Date Navigation Bar with Date Picker -->
+            <div class="bg-white rounded-2xl p-1.5 mb-4 border border-stone-200/70 shadow-2xs flex items-center justify-between gap-1">
+                <button id="prev-day-btn" class="min-w-[48px] min-h-[48px] p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition flex items-center justify-center" aria-label="Previous day">
                     <i class="ph-bold ph-caret-left text-lg"></i>
                 </button>
                 
-                <div class="flex flex-col items-center">
-                    <div class="flex items-center gap-2">
-                        <span id="date-label-main" class="font-display font-bold text-base text-stone-900">Today</span>
+                <div class="flex flex-col items-center justify-center flex-1 min-w-0 relative">
+                    <div class="flex items-center gap-1.5">
+                        <label for="date-picker-input" class="font-display font-bold text-base text-stone-900 cursor-pointer flex items-center gap-1 hover:text-amber-700 transition">
+                            <span id="date-label-main">Today</span>
+                            <i class="ph-bold ph-calendar-blank text-xs text-stone-400"></i>
+                        </label>
                         <button id="jump-today-btn" class="hidden text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
                             Today
                         </button>
                     </div>
-                    <span id="date-label-sub" class="text-xs text-stone-500 font-medium">Loading date...</span>
+                    <span id="date-label-sub" class="text-xs text-stone-500 font-medium truncate">Loading date...</span>
+                    <input type="date" id="date-picker-input" class="sr-only" aria-label="Pick a specific date">
                 </div>
 
-                <button id="next-day-btn" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition disabled:opacity-30 disabled:pointer-events-none" aria-label="Next day">
+                <button id="next-day-btn" class="min-w-[48px] min-h-[48px] p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition flex items-center justify-center" aria-label="Next day">
                     <i class="ph-bold ph-caret-right text-lg"></i>
                 </button>
             </div>
 
             <!-- Daily Summary Progress Pill -->
-            <div class="bg-warm-100/80 border border-warm-200/70 rounded-2xl px-4 py-2.5 mb-5 flex items-center justify-between">
+            <div class="bg-warm-100/80 border border-warm-200/70 rounded-2xl px-4 py-3 mb-5 flex items-center justify-between">
                 <span class="text-xs font-semibold text-warm-800 flex items-center gap-1.5">
                     <i class="ph-fill ph-sparkle text-amber-600"></i>
                     Daily Care Progress
@@ -270,7 +300,7 @@
                                 </div>
                             </div>
                             <button id="btn-breakfastFed" onclick="toggleTask('breakfastFed', 'Breakfast')"
-                                class="task-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
+                                class="task-toggle-btn shrink-0 min-h-[48px] px-4 rounded-2xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
                                 <i class="ph-bold ph-check text-lg"></i>
                                 <span>Fed</span>
                             </button>
@@ -287,7 +317,7 @@
                                     </div>
                                 </div>
                                 <button id="btn-stannyBreakfast" onclick="toggleTask('stannyBreakfast', 'Stanny ate Breakfast')"
-                                    class="task-toggle-btn shrink-0 h-10 px-3.5 rounded-xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                    class="task-toggle-btn shrink-0 min-h-[44px] px-3.5 rounded-xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
                                     <i class="ph-bold ph-check text-base"></i>
                                     <span>Ate</span>
                                 </button>
@@ -295,10 +325,16 @@
 
                             <!-- Quick Appetite Chips for Stanny Breakfast -->
                             <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="chips-stannyBreakfast">
-                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
-                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
-                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
-                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                            </div>
+
+                            <!-- Optional Custom Appetite Note -->
+                            <div class="mt-2">
+                                <input type="text" id="custom-note-stannyBreakfastNote" onchange="setCustomStannyNote('stannyBreakfastNote', this.value)" placeholder="Optional note (e.g. needed topper)..." maxlength="60"
+                                    class="w-full px-3 py-2 rounded-xl border border-stone-200/80 bg-stone-50/70 focus:bg-white focus:border-amber-400 focus:outline-none text-xs text-stone-700 placeholder:text-stone-400">
                             </div>
                         </div>
                     </div>
@@ -316,7 +352,7 @@
                                 </div>
                             </div>
                             <button id="btn-dinnerFed" onclick="toggleTask('dinnerFed', 'Dinner')"
-                                class="task-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
+                                class="task-toggle-btn shrink-0 min-h-[48px] px-4 rounded-2xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
                                 <i class="ph-bold ph-check text-lg"></i>
                                 <span>Fed</span>
                             </button>
@@ -333,7 +369,7 @@
                                     </div>
                                 </div>
                                 <button id="btn-stannyDinner" onclick="toggleTask('stannyDinner', 'Stanny ate Dinner')"
-                                    class="task-toggle-btn shrink-0 h-10 px-3.5 rounded-xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                    class="task-toggle-btn shrink-0 min-h-[44px] px-3.5 rounded-xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
                                     <i class="ph-bold ph-check text-base"></i>
                                     <span>Ate</span>
                                 </button>
@@ -341,10 +377,16 @@
 
                             <!-- Quick Appetite Chips for Stanny Dinner -->
                             <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="chips-stannyDinner">
-                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
-                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
-                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
-                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                            </div>
+
+                            <!-- Optional Custom Appetite Note -->
+                            <div class="mt-2">
+                                <input type="text" id="custom-note-stannyDinnerNote" onchange="setCustomStannyNote('stannyDinnerNote', this.value)" placeholder="Optional note (e.g. ate late)..." maxlength="60"
+                                    class="w-full px-3 py-2 rounded-xl border border-stone-200/80 bg-stone-50/70 focus:bg-white focus:border-amber-400 focus:outline-none text-xs text-stone-700 placeholder:text-stone-400">
                             </div>
                         </div>
                     </div>
@@ -382,11 +424,11 @@
                         <!-- Dose 1 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 1 • Morning</div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 1 — Morning</div>
                                 <div id="meta-blueDrop1" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop1" onclick="toggleTask('blueDrop1', 'Benny Blue Droppy #1')"
-                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                class="blue-toggle-btn shrink-0 min-h-[48px] px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
                                 <i class="ph-bold ph-check text-base"></i>
                                 <span>Give</span>
                             </button>
@@ -395,11 +437,11 @@
                         <!-- Dose 2 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 2 • Midday</div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 2 — Midday</div>
                                 <div id="meta-blueDrop2" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop2" onclick="toggleTask('blueDrop2', 'Benny Blue Droppy #2')"
-                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                class="blue-toggle-btn shrink-0 min-h-[48px] px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
                                 <i class="ph-bold ph-check text-base"></i>
                                 <span>Give</span>
                             </button>
@@ -408,11 +450,11 @@
                         <!-- Dose 3 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 3 • Afternoon</div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 3 — Afternoon</div>
                                 <div id="meta-blueDrop3" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop3" onclick="toggleTask('blueDrop3', 'Benny Blue Droppy #3')"
-                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                class="blue-toggle-btn shrink-0 min-h-[48px] px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
                                 <i class="ph-bold ph-check text-base"></i>
                                 <span>Give</span>
                             </button>
@@ -421,11 +463,11 @@
                         <!-- Dose 4 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 4 • Evening</div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 4 — Evening</div>
                                 <div id="meta-blueDrop4" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop4" onclick="toggleTask('blueDrop4', 'Benny Blue Droppy #4')"
-                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                class="blue-toggle-btn shrink-0 min-h-[48px] px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
                                 <i class="ph-bold ph-check text-base"></i>
                                 <span>Give</span>
                             </button>
@@ -443,14 +485,14 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-display font-bold text-base text-stone-900">White Droppy</h3>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">1x/day</span>
+                                    <span id="white-drop-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">0 of 1</span>
                                 </div>
                                 <p id="meta-whiteDrop1" class="text-xs text-stone-400 font-medium truncate">Daily Dose • Not given yet</p>
                             </div>
                         </div>
 
                         <button id="btn-whiteDrop1" onclick="toggleTask('whiteDrop1', 'White Droppy')"
-                            class="white-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-slate-300 bg-slate-50 text-slate-700 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
+                            class="white-toggle-btn shrink-0 min-h-[48px] px-4 rounded-2xl border-2 border-slate-300 bg-slate-50 text-slate-700 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
                             <i class="ph-bold ph-check text-lg"></i>
                             <span>Given</span>
                         </button>
@@ -465,7 +507,12 @@
                         <i class="ph-fill ph-clock-counter-clockwise text-stone-600 text-lg"></i>
                         Activity Log
                     </h2>
-                    <span id="activity-count" class="text-xs font-medium text-stone-400">0 updates</span>
+                    <div class="flex items-center gap-2.5">
+                        <span id="activity-count" class="text-xs font-medium text-stone-400">0 updates</span>
+                        <button type="button" id="open-reset-modal-btn" class="text-xs font-display font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 transition">
+                            Reset Day
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
@@ -484,16 +531,16 @@
         <div id="view-stats" class="hidden space-y-4">
             <!-- Timeframe Selector Pills -->
             <div class="bg-white rounded-2xl p-1.5 border border-stone-200/80 shadow-2xs grid grid-cols-4 gap-1">
-                <button type="button" onclick="setStatsRange('7')" id="range-btn-7" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs bg-stone-900 text-white shadow-2xs transition">
+                <button type="button" onclick="setStatsRange('7')" id="range-btn-7" class="stats-range-btn min-h-[40px] py-2 px-1 rounded-xl font-display font-bold text-xs bg-stone-900 text-white shadow-2xs transition">
                     7 Days
                 </button>
-                <button type="button" onclick="setStatsRange('14')" id="range-btn-14" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
+                <button type="button" onclick="setStatsRange('14')" id="range-btn-14" class="stats-range-btn min-h-[40px] py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
                     14 Days
                 </button>
-                <button type="button" onclick="setStatsRange('30')" id="range-btn-30" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
+                <button type="button" onclick="setStatsRange('30')" id="range-btn-30" class="stats-range-btn min-h-[40px] py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
                     30 Days
                 </button>
-                <button type="button" onclick="setStatsRange('all')" id="range-btn-all" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
+                <button type="button" onclick="setStatsRange('all')" id="range-btn-all" class="stats-range-btn min-h-[40px] py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
                     All Logged
                 </button>
             </div>
@@ -505,10 +552,10 @@
                     <p id="stats-period-subtitle" class="text-xs text-stone-500 font-medium truncate">Loading timeframe...</p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="toggle-demo-stats-btn" onclick="toggleSampleStatsPreview()" class="px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition">
+                    <button type="button" id="toggle-demo-stats-btn" onclick="toggleSampleStatsPreview()" class="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition">
                         Preview Sample
                     </button>
-                    <button type="button" onclick="loadStatistics()" class="p-2 rounded-xl bg-white border border-stone-200/80 text-stone-600 hover:bg-stone-50 transition" title="Refresh statistics">
+                    <button type="button" onclick="triggerManualSync()" class="min-w-[36px] min-h-[36px] p-2 rounded-xl bg-white border border-stone-200/80 text-stone-600 hover:bg-stone-50 transition flex items-center justify-center" title="Refresh statistics">
                         <i id="stats-refresh-icon" class="ph-bold ph-arrows-clockwise text-base"></i>
                     </button>
                 </div>
@@ -542,7 +589,7 @@
                     <!-- Ring 1: Overall Meals Fed -->
                     <div class="bg-stone-50/90 rounded-2xl p-3 border border-stone-200/70 flex flex-col items-center text-center">
                         <div class="relative w-24 h-24 flex items-center justify-center mb-2">
-                            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                            <svg width="96" height="96" class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
                                 <circle cx="50" cy="50" r="40" fill="none" stroke="#E7E5E4" stroke-width="10"></circle>
                                 <circle id="ring-meals-circle" class="svg-ring-progress" cx="50" cy="50" r="40" fill="none" stroke="#10B981" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33"></circle>
                             </svg>
@@ -558,7 +605,7 @@
                     <!-- Ring 2: Did Stanny Eat? -->
                     <div class="bg-warm-50 rounded-2xl p-3 border border-amber-200/80 flex flex-col items-center text-center">
                         <div class="relative w-24 h-24 flex items-center justify-center mb-2">
-                            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                            <svg width="96" height="96" class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
                                 <circle cx="50" cy="50" r="40" fill="none" stroke="#FDE68A" stroke-width="10"></circle>
                                 <circle id="ring-stanny-circle" class="svg-ring-progress" cx="50" cy="50" r="40" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33"></circle>
                             </svg>
@@ -660,7 +707,7 @@
                         <!-- Morning #1 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue1" class="font-semibold text-stone-700">Dose 1 • Morning</span>
+                                <span id="label-slot-blue1" class="font-semibold text-stone-700">Dose 1 — Morning</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue1-count">0/0</span> (<span id="stat-blue1-pct">0%</span>)
                                 </span>
@@ -673,7 +720,7 @@
                         <!-- Midday #2 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue2" class="font-semibold text-stone-700">Dose 2 • Midday</span>
+                                <span id="label-slot-blue2" class="font-semibold text-stone-700">Dose 2 — Midday</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue2-count">0/0</span> (<span id="stat-blue2-pct">0%</span>)
                                 </span>
@@ -686,7 +733,7 @@
                         <!-- Afternoon #3 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue3" class="font-semibold text-stone-700">Dose 3 • Afternoon</span>
+                                <span id="label-slot-blue3" class="font-semibold text-stone-700">Dose 3 — Afternoon</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue3-count">0/0</span> (<span id="stat-blue3-pct">0%</span>)
                                 </span>
@@ -699,7 +746,7 @@
                         <!-- Evening #4 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue4" class="font-semibold text-stone-700">Dose 4 • Evening</span>
+                                <span id="label-slot-blue4" class="font-semibold text-stone-700">Dose 4 — Evening</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue4-count">0/0</span> (<span id="stat-blue4-pct">0%</span>)
                                 </span>
@@ -772,47 +819,38 @@
     <!-- Fixed Bottom Tab Navigation Bar with Safe-Area Padding -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200/90 px-4 pt-2 pb-safe-nav shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
         <div class="max-w-lg mx-auto grid grid-cols-2 gap-2">
-            <button type="button" id="nav-tab-daily" onclick="switchTab('daily')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-amber-500 text-white shadow-xs transition">
+            <button type="button" id="nav-tab-daily" onclick="switchTab('daily')" class="min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-amber-500 text-white shadow-xs transition">
                 <i class="ph-fill ph-check-square-offset text-lg"></i>
                 <span>Daily Tracker</span>
             </button>
-            <button type="button" id="nav-tab-stats" onclick="switchTab('stats')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition">
+            <button type="button" id="nav-tab-stats" onclick="switchTab('stats')" class="min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition">
                 <i class="ph-fill ph-chart-bar text-lg"></i>
                 <span>Statistics</span>
             </button>
         </div>
     </nav>
 
-    <!-- Zero-Setup Peer-to-Peer Sync & App Logic -->
+    <!-- Zero-Setup HTTPS REST Cloud Sync (ntfy.sh) & App Logic -->
     <script>
-        // Storage Keys
-        const STORAGE_CODE_KEY = 'benny_stanny_household_code_v2';
-        const STORAGE_NAME_KEY = 'benny_stanny_user_name_v2';
-        const STORAGE_LOCAL_DOCS_KEY = 'benny_stanny_local_docs_v2';
-
-        // Public Gun.js Relay Peers for Cross-Phone Real-Time Sync
-        const GUN_PEERS = [
-            'https://gun-manhattan.herokuapp.com/gun',
-            'https://peer.wallie.io/gun',
-            'https://gun-us.herokuapp.com/gun',
-            'https://relay.peer.ooo/gun'
-        ];
+        // LocalStorage Keys
+        const STORAGE_CODE_KEY = 'benny_stanny_household_code_v3';
+        const STORAGE_NAME_KEY = 'benny_stanny_user_name_v3';
+        const STORAGE_HOUSEHOLD_STATE_PREFIX = 'benny_stanny_state_v3_';
 
         // App State
-        let gunInstance = null;
-        let householdNode = null;
-        let activeDateListener = null;
         let selectedDate = new Date();
-        let currentDayData = {};
+        let householdDays = {}; // Map of dateKey ('YYYY-MM-DD') -> dayRecord
         let userProfileName = "";
         let activeHouseholdCode = "";
-        let activeHouseholdHash = "";
+        let activeNtfyTopic = "";
         let activeTab = "daily";
         let selectedStatsRange = "7";
         let isSamplePreviewMode = false;
         let lastUndoAction = null;
         let toastTimeout = null;
-        let isPeerConnected = false;
+        let pollIntervalId = null;
+        let isSyncInFlight = false;
+        let syncStatusState = 'live'; // 'live' | 'syncing' | 'offline'
 
         // Core 7 Tasks (2 Meals + 4 Blue Droppies + 1 White Droppy)
         const CORE_TASKS = ['breakfastFed', 'dinnerFed', 'blueDrop1', 'blueDrop2', 'blueDrop3', 'blueDrop4', 'whiteDrop1'];
@@ -822,112 +860,280 @@
             return String(raw || '').trim().replace(/\s+/g, '').toUpperCase();
         }
 
-        // SHA-256 Hash Helper
-        async function hashHouseholdCode(normalizedCode) {
+        // Derive Deterministic 32-char Hex Topic ID using Web Crypto SHA-256
+        async function deriveNtfyTopic(normalizedCode) {
+            let hashHex = '';
             if (window.crypto && window.crypto.subtle) {
                 const encoder = new TextEncoder();
-                const data = encoder.encode(`benny-stanny-v2:${normalizedCode}`);
+                const data = encoder.encode(`benny-stanny-household-v3:${normalizedCode}`);
                 const hashBuffer = await crypto.subtle.digest('SHA-256', data);
                 const hashArray = Array.from(new Uint8Array(hashBuffer));
-                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+                hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            } else {
+                // Fallback deterministic 32-char hex digest if SubtleCrypto unavailable
+                let h1 = 0x811c9dc5, h2 = 0x01000193, h3 = 0xdeadbeef, h4 = 0xcafebabe;
+                for (let i = 0; i < normalizedCode.length; i++) {
+                    const c = normalizedCode.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ c, 0x01000193);
+                    h2 = Math.imul(h2 ^ c, 0x5bd1e995);
+                    h3 = Math.imul(h3 ^ (c + i), 0x27d4eb2f);
+                    h4 = Math.imul(h4 ^ (c * 31), 0x165667b1);
+                }
+                hashHex = [h1, h2, h3, h4].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
             }
-            let h = 2166136261;
-            for (let i = 0; i < normalizedCode.length; i++) {
-                h ^= normalizedCode.charCodeAt(i);
-                h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
-            }
-            return `hh_${(h >>> 0).toString(16)}`;
+            return `benny-stanny-sync-v3-${hashHex.slice(0, 32)}`;
         }
 
-        // Local Storage Cache Helpers
-        function getLocalDocsStore() {
+        // Random Household Code Generator
+        function generateRandomHouseholdCode() {
+            const words = ['BENNY', 'STANNY', 'PAWS', 'BARK', 'WOOF', 'PUPPY', 'FETCH', 'TREAT'];
+            const w = words[Math.floor(Math.random() * words.length)];
+            const digits = Math.floor(1000 + Math.random() * 9000);
+            return `${w}${digits}`;
+        }
+
+        document.getElementById('generate-code-btn').addEventListener('click', () => {
+            const input = document.getElementById('household-code-input');
+            input.value = generateRandomHouseholdCode();
+            input.focus();
+        });
+
+        // LocalStorage Snapshot Helpers
+        function getLocalHouseholdStorageKey() {
+            return `${STORAGE_HOUSEHOLD_STATE_PREFIX}${activeNtfyTopic}`;
+        }
+
+        function loadLocalHouseholdState() {
+            if (!activeNtfyTopic) return {};
             try {
-                return JSON.parse(localStorage.getItem(STORAGE_LOCAL_DOCS_KEY) || '{}');
+                const raw = localStorage.getItem(getLocalHouseholdStorageKey());
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return (parsed && typeof parsed === 'object') ? parsed : {};
             } catch (_) {
                 return {};
             }
         }
 
-        function saveLocalDoc(docId, data) {
-            const store = getLocalDocsStore();
-            store[docId] = data;
+        function saveLocalHouseholdState(daysMap) {
+            if (!activeNtfyTopic) return;
             try {
-                localStorage.setItem(STORAGE_LOCAL_DOCS_KEY, JSON.stringify(store));
-            } catch (_) {}
-        }
-
-        // Initialize Gun.js Peer-to-Peer Sync
-        function initGunSync(householdHash) {
-            try {
-                if (typeof Gun === 'undefined') {
-                    updateSyncStatus(false);
-                    return;
-                }
-                if (!gunInstance) {
-                    gunInstance = Gun({
-                        peers: GUN_PEERS,
-                        localStorage: false
-                    });
-
-                    gunInstance.on('hi', () => {
-                        isPeerConnected = true;
-                        updateSyncStatus(true);
-                    });
-
-                    gunInstance.on('bye', () => {
-                        // Keep checking connection status gracefully
-                        setTimeout(() => {
-                            if (!isPeerConnected) updateSyncStatus(false);
-                        }, 3000);
-                    });
-                }
-
-                const namespace = `benny-stanny-tracker-v2-${householdHash}`;
-                householdNode = gunInstance.get(namespace);
-                // Optimistically show Live Sync while connecting to peers
-                updateSyncStatus(navigator.onLine);
-            } catch (err) {
-                console.warn("Gun.js init fallback to local cache:", err);
-                updateSyncStatus(false);
+                localStorage.setItem(getLocalHouseholdStorageKey(), JSON.stringify(daysMap));
+            } catch (e) {
+                console.warn('LocalStorage quota warning:', e);
             }
         }
 
-        function updateSyncStatus(online) {
+        // Merge Local & Remote Household State by Per-Day updatedAt Timestamp
+        function mergeHouseholdState(localDays, remoteDays) {
+            const merged = { ...(localDays || {}) };
+            let changed = false;
+
+            if (remoteDays && typeof remoteDays === 'object') {
+                Object.keys(remoteDays).forEach(dateKey => {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+                    const remoteDay = remoteDays[dateKey];
+                    if (!remoteDay || typeof remoteDay !== 'object') return;
+
+                    const localDay = merged[dateKey];
+                    const remoteTs = Number(remoteDay.updatedAt || 0);
+                    const localTs = Number(localDay?.updatedAt || 0);
+
+                    if (!localDay || remoteTs > localTs) {
+                        merged[dateKey] = remoteDay;
+                        changed = true;
+                    }
+                });
+            }
+            return { merged, changed };
+        }
+
+        // Update Header Sync Pill UI
+        function setSyncStatus(state) {
+            syncStatusState = state;
             const badge = document.getElementById('sync-status-badge');
             const dot = document.getElementById('sync-dot');
             const text = document.getElementById('sync-status-text');
-            if (online) {
-                badge.className = "inline-flex items-center gap-1 font-semibold text-emerald-700";
+            if (!badge || !dot || !text) return;
+
+            if (state === 'live') {
+                badge.className = "inline-flex items-center gap-1 font-semibold text-emerald-700 hover:opacity-80 transition";
                 dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0";
                 text.textContent = "Live Sync";
+            } else if (state === 'syncing') {
+                badge.className = "inline-flex items-center gap-1 font-semibold text-amber-700 hover:opacity-80 transition";
+                dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0";
+                text.textContent = "Syncing...";
             } else {
-                badge.className = "inline-flex items-center gap-1 font-semibold text-amber-700";
-                dot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
+                badge.className = "inline-flex items-center gap-1 font-semibold text-stone-500 hover:text-stone-700 transition";
+                dot.className = "w-2 h-2 rounded-full bg-stone-400 shrink-0";
                 text.textContent = "Local Cache";
             }
         }
 
-        window.addEventListener('online', () => {
-            updateSyncStatus(true);
-            if (activeHouseholdHash) subscribeToDate(selectedDate);
+        // Prune snapshot to keep payload compact (<32KB for ntfy.sh)
+        function buildCompactSnapshot(daysMap) {
+            const keys = Object.keys(daysMap).sort().slice(-45); // Keep last 45 active days
+            const compactDays = {};
+            keys.forEach(k => {
+                const day = daysMap[k];
+                if (!day) return;
+                compactDays[k] = {
+                    date: k,
+                    updatedAt: day.updatedAt || 0,
+                    tasks: day.tasks || {},
+                    notes: day.notes || {},
+                    history: Array.isArray(day.history) ? day.history.slice(-25) : []
+                };
+            });
+            return {
+                v: 3,
+                updatedAt: Date.now(),
+                days: compactDays
+            };
+        }
+
+        // Pull Remote State from ntfy.sh over Standard HTTPS REST
+        async function pullRemoteState(showSpinner = false) {
+            if (!activeNtfyTopic) return;
+            if (!navigator.onLine) {
+                setSyncStatus('offline');
+                return;
+            }
+            if (isSyncInFlight && !showSpinner) return;
+
+            isSyncInFlight = true;
+            if (showSpinner || syncStatusState === 'offline') {
+                setSyncStatus('syncing');
+            }
+
+            try {
+                const url = `https://ntfy.sh/${encodeURIComponent(activeNtfyTopic)}/json?poll=1&since=all`;
+                const response = await fetch(url, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const rawText = await response.text();
+                let combinedRemoteDays = {};
+
+                if (rawText && rawText.trim().length > 0) {
+                    const lines = rawText.trim().split('\n');
+                    for (const line of lines) {
+                        if (!line.trim()) continue;
+                        try {
+                            const envelope = JSON.parse(line);
+                            if (envelope && envelope.event === 'message' && typeof envelope.message === 'string') {
+                                const snapshot = JSON.parse(envelope.message);
+                                if (snapshot && snapshot.days && typeof snapshot.days === 'object') {
+                                    const stepMerge = mergeHouseholdState(combinedRemoteDays, snapshot.days);
+                                    combinedRemoteDays = stepMerge.merged;
+                                }
+                            }
+                        } catch (_) {
+                            // Ignore malformed or non-snapshot lines
+                        }
+                    }
+                }
+
+                const { merged, changed } = mergeHouseholdState(householdDays, combinedRemoteDays);
+                if (changed) {
+                    householdDays = merged;
+                    saveLocalHouseholdState(householdDays);
+                    renderCurrentView();
+                }
+
+                setSyncStatus('live');
+            } catch (err) {
+                console.warn('HTTPS sync pull failed, using Local Cache:', err);
+                setSyncStatus('offline');
+            } finally {
+                isSyncInFlight = false;
+            }
+        }
+
+        // Push Updated Household Snapshot to ntfy.sh over HTTPS POST
+        async function pushRemoteState() {
+            if (!activeNtfyTopic) return;
+            if (!navigator.onLine) {
+                setSyncStatus('offline');
+                return;
+            }
+
+            setSyncStatus('syncing');
+            try {
+                const snapshot = buildCompactSnapshot(householdDays);
+                const response = await fetch(`https://ntfy.sh/${encodeURIComponent(activeNtfyTopic)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Title': 'BennyStannySync',
+                        'Cache': 'yes'
+                    },
+                    body: JSON.stringify(snapshot)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                setSyncStatus('live');
+            } catch (err) {
+                console.warn('HTTPS sync push failed, saved in Local Cache:', err);
+                setSyncStatus('offline');
+            }
+        }
+
+        // Start 3-Second Visibility-Aware Polling Loop
+        function startSyncPolling() {
+            stopSyncPolling();
+            pollIntervalId = setInterval(() => {
+                if (document.visibilityState === 'visible' && activeNtfyTopic) {
+                    pullRemoteState(false);
+                }
+            }, 3000);
+        }
+
+        function stopSyncPolling() {
+            if (pollIntervalId) {
+                clearInterval(pollIntervalId);
+                pollIntervalId = null;
+            }
+        }
+
+        // Lifecycle Listeners for Immediate Refresh
+        window.addEventListener('focus', () => {
+            if (activeNtfyTopic) pullRemoteState(false);
         });
-        window.addEventListener('offline', () => updateSyncStatus(false));
+        window.addEventListener('online', () => {
+            if (activeNtfyTopic) pullRemoteState(true);
+        });
+        window.addEventListener('offline', () => {
+            setSyncStatus('offline');
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && activeNtfyTopic) {
+                pullRemoteState(false);
+            }
+        });
 
         // Manual Sync Trigger
-        window.triggerManualSync = function() {
+        window.triggerManualSync = async function() {
             const icon = document.getElementById('manual-sync-icon');
+            const statsIcon = document.getElementById('stats-refresh-icon');
             if (icon) icon.classList.add('animate-spin');
+            if (statsIcon) statsIcon.classList.add('animate-spin');
 
-            if (activeHouseholdHash) {
-                subscribeToDate(selectedDate);
-                if (activeTab === 'stats') {
-                    loadStatistics();
-                }
-            }
-            showToast("Syncing household logs...", false);
+            await pullRemoteState(true);
+            showToast(syncStatusState === 'live' ? 'Synced with cloud!' : 'Offline — using Local Cache', false);
+
             setTimeout(() => {
                 if (icon) icon.classList.remove('animate-spin');
-            }, 700);
+                if (statsIcon) statsIcon.classList.remove('animate-spin');
+            }, 500);
         };
 
         // App Initialization
@@ -952,10 +1158,11 @@
             errorEl.classList.add('hidden');
 
             activeHouseholdCode = normalized;
-            activeHouseholdHash = await hashHouseholdCode(normalized);
+            activeNtfyTopic = await deriveNtfyTopic(normalized);
             localStorage.setItem(STORAGE_CODE_KEY, normalized);
 
-            initGunSync(activeHouseholdHash);
+            // Load instant local cache immediately
+            householdDays = loadLocalHouseholdState();
 
             document.getElementById('header-code-label').textContent = normalized;
             document.getElementById('modal-household-code-display').textContent = normalized;
@@ -963,11 +1170,11 @@
 
             loadUserProfile();
             updateDateHeader();
-            subscribeToDate(selectedDate);
+            renderCurrentView();
 
-            if (activeTab === 'stats') {
-                loadStatistics();
-            }
+            // Start HTTPS sync & 3-second polling
+            startSyncPolling();
+            pullRemoteState(true);
 
             if (!isAutoLogin) {
                 showToast(`Unlocked household "${normalized}"`, false);
@@ -982,16 +1189,13 @@
             await unlockHousehold(inputVal, false);
         });
 
-        // Lock / Change Code Handler
+        // Lock / Switch Household Handler
         document.getElementById('lock-household-btn').addEventListener('click', () => {
-            if (activeDateListener && typeof activeDateListener.off === 'function') {
-                activeDateListener.off();
-            }
-            activeDateListener = null;
+            stopSyncPolling();
             localStorage.removeItem(STORAGE_CODE_KEY);
             activeHouseholdCode = "";
-            activeHouseholdHash = "";
-            currentDayData = {};
+            activeNtfyTopic = "";
+            householdDays = {};
             document.getElementById('profile-modal').classList.add('hidden');
             document.getElementById('household-code-input').value = "";
             document.getElementById('household-lock-screen').classList.remove('hidden');
@@ -1044,6 +1248,16 @@
             return `${y}-${m}-${d}`;
         }
 
+        function getDayRecord(dateKey) {
+            return householdDays[dateKey] || {
+                date: dateKey,
+                updatedAt: 0,
+                tasks: {},
+                notes: {},
+                history: []
+            };
+        }
+
         function isToday(dateObj) {
             const today = new Date();
             return getDateKey(dateObj) === getDateKey(today);
@@ -1055,6 +1269,12 @@
             return getDateKey(dateObj) === getDateKey(yest);
         }
 
+        function isTomorrow(dateObj) {
+            const tom = new Date();
+            tom.setDate(tom.getDate() + 1);
+            return getDateKey(dateObj) === getDateKey(tom);
+        }
+
         function formatTimeNow() {
             return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         }
@@ -1063,102 +1283,58 @@
             const mainLabel = document.getElementById('date-label-main');
             const subLabel = document.getElementById('date-label-sub');
             const jumpBtn = document.getElementById('jump-today-btn');
-            const nextBtn = document.getElementById('next-day-btn');
+            const pickerInput = document.getElementById('date-picker-input');
 
             const fullDateStr = selectedDate.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+            pickerInput.value = getDateKey(selectedDate);
 
             if (isToday(selectedDate)) {
                 mainLabel.textContent = "Today";
                 jumpBtn.classList.add('hidden');
-                nextBtn.disabled = true;
             } else if (isYesterday(selectedDate)) {
                 mainLabel.textContent = "Yesterday";
                 jumpBtn.classList.remove('hidden');
-                nextBtn.disabled = false;
+            } else if (isTomorrow(selectedDate)) {
+                mainLabel.textContent = "Tomorrow";
+                jumpBtn.classList.remove('hidden');
             } else {
                 mainLabel.textContent = selectedDate.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
                 jumpBtn.classList.remove('hidden');
-                nextBtn.disabled = false;
             }
             subLabel.textContent = fullDateStr;
         }
 
-        // Subscribe to Selected Date Document via Gun.js + Local Cache
-        function subscribeToDate(dateObj) {
-            if (!activeHouseholdHash) return;
-            if (activeDateListener && typeof activeDateListener.off === 'function') {
-                activeDateListener.off();
-            }
-
-            const dateKey = getDateKey(dateObj);
-            const docId = `${activeHouseholdHash}_${dateKey}`;
-
-            // Load cached copy immediately
-            const localStore = getLocalDocsStore();
-            if (localStore[docId]) {
-                currentDayData = localStore[docId];
-            } else {
-                currentDayData = { date: dateKey, updatedAt: 0, tasks: {}, notes: {}, history: [] };
-            }
-            renderDayUI(currentDayData);
-
-            // Subscribe to real-time updates from Gun.js peers
-            if (householdNode) {
-                const dayRef = householdNode.get('days').get(dateKey);
-                activeDateListener = dayRef.on((remoteRecord) => {
-                    if (!remoteRecord || !remoteRecord.payload) return;
-                    try {
-                        const parsed = JSON.parse(remoteRecord.payload);
-                        const remoteTs = parsed.updatedAt || 0;
-                        const localTs = currentDayData.updatedAt || 0;
-
-                        if (remoteTs >= localTs) {
-                            currentDayData = parsed;
-                            saveLocalDoc(docId, currentDayData);
-                            if (getDateKey(selectedDate) === dateKey) {
-                                renderDayUI(currentDayData);
-                            }
-                        }
-                    } catch (e) {
-                        console.warn("Payload parse skipped:", e);
-                    }
-                });
+        function renderCurrentView() {
+            const dateKey = getDateKey(selectedDate);
+            renderDayUI(getDayRecord(dateKey));
+            if (activeTab === 'stats') {
+                loadStatistics();
             }
         }
 
-        // Broadcast Updated Day Record to Gun.js Peers & Local Cache
+        // Save Day Record Locally & Push Immediately over HTTPS
         function persistDayRecord(dateKey, recordObj) {
-            const docId = `${activeHouseholdHash}_${dateKey}`;
             const stampedRecord = {
                 ...recordObj,
                 date: dateKey,
                 updatedAt: Date.now()
             };
-            currentDayData = stampedRecord;
-            saveLocalDoc(docId, stampedRecord);
-            renderDayUI(stampedRecord);
-
-            if (householdNode) {
-                try {
-                    householdNode.get('days').get(dateKey).put({
-                        payload: JSON.stringify(stampedRecord),
-                        updatedAt: stampedRecord.updatedAt
-                    });
-                } catch (err) {
-                    console.warn("Peer broadcast deferred:", err);
-                }
-            }
+            householdDays[dateKey] = stampedRecord;
+            saveLocalHouseholdState(householdDays);
+            renderCurrentView();
+            pushRemoteState();
         }
 
         // Toggle Task Completion
         window.toggleTask = function(taskKey, taskLabel) {
-            if (!activeHouseholdHash) return;
+            if (!activeNtfyTopic) return;
             if (!userProfileName) {
                 document.getElementById('profile-modal').classList.remove('hidden');
                 return;
             }
 
             const dateKey = getDateKey(selectedDate);
+            const currentDayData = getDayRecord(dateKey);
             const existingTasks = currentDayData.tasks || {};
             const prevTaskState = existingTasks[taskKey] || { done: false };
             const isNowDone = !prevTaskState.done;
@@ -1194,15 +1370,16 @@
             showToast(isNowDone ? `${taskLabel} marked by ${userProfileName}` : `${taskLabel} unchecked`, true);
         };
 
-        // Set Stanny Appetite Note
+        // Set Stanny Appetite Preset Chip
         window.setStannyNote = function(noteKey, noteText) {
-            if (!activeHouseholdHash) return;
+            if (!activeNtfyTopic) return;
             if (!userProfileName) {
                 document.getElementById('profile-modal').classList.remove('hidden');
                 return;
             }
 
             const dateKey = getDateKey(selectedDate);
+            const currentDayData = getDayRecord(dateKey);
             const currentNote = (currentDayData.notes || {})[noteKey];
             const newValue = currentNote === noteText ? null : noteText;
             const timeStr = formatTimeNow();
@@ -1226,6 +1403,80 @@
             persistDayRecord(dateKey, updatedRecord);
         };
 
+        // Set Custom Appetite Note Text
+        window.setCustomStannyNote = function(noteKey, rawText) {
+            if (!activeNtfyTopic) return;
+            if (!userProfileName) {
+                document.getElementById('profile-modal').classList.remove('hidden');
+                return;
+            }
+
+            const cleanText = String(rawText || '').trim().slice(0, 60);
+            const dateKey = getDateKey(selectedDate);
+            const currentDayData = getDayRecord(dateKey);
+            const existingNote = (currentDayData.notes || {})[noteKey] || '';
+            if (cleanText === existingNote) return;
+
+            const newValue = cleanText || null;
+            const timeStr = formatTimeNow();
+            const mealLabel = noteKey === 'stannyBreakfastNote' ? 'Breakfast' : 'Dinner';
+
+            const historyEntry = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                action: newValue ? `Stanny (${mealLabel}) note: "${newValue}"` : `Cleared Stanny ${mealLabel} note`,
+                by: userProfileName,
+                time: timeStr,
+                undone: !newValue
+            };
+
+            const updatedRecord = {
+                ...currentDayData,
+                tasks: currentDayData.tasks || {},
+                notes: { ...(currentDayData.notes || {}), [noteKey]: newValue },
+                history: [...(currentDayData.history || []), historyEntry]
+            };
+
+            persistDayRecord(dateKey, updatedRecord);
+            showToast('Appetite note saved', false);
+        };
+
+        // Reset Day Confirmation Modal Handlers
+        document.getElementById('open-reset-modal-btn').addEventListener('click', () => {
+            const label = document.getElementById('date-label-sub').textContent;
+            document.getElementById('reset-modal-subtitle').textContent =
+                `This will clear all checkmarks and appetite notes for ${label} and sync the reset to both phones.`;
+            document.getElementById('reset-confirm-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+        });
+
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+            const dateKey = getDateKey(selectedDate);
+            const currentDayData = getDayRecord(dateKey);
+            const timeStr = formatTimeNow();
+
+            const historyEntry = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                action: `Reset all tasks for ${dateKey}`,
+                by: userProfileName || 'Partner',
+                time: timeStr,
+                undone: true
+            };
+
+            const resetRecord = {
+                date: dateKey,
+                tasks: {},
+                notes: {},
+                history: [...(currentDayData.history || []), historyEntry]
+            };
+
+            persistDayRecord(dateKey, resetRecord);
+            showToast('Day reset and synced', false);
+        });
+
         // Undo Handler
         document.getElementById('toast-undo-btn').addEventListener('click', () => {
             if (!lastUndoAction) return;
@@ -1233,6 +1484,7 @@
             lastUndoAction = null;
             hideToast();
 
+            const currentDayData = getDayRecord(dateKey);
             const timeStr = formatTimeNow();
             const historyEntry = {
                 id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -1273,9 +1525,19 @@
             renderTaskButton('dinnerFed', tasks.dinnerFed, 'Fed', 'Done', 'emerald');
             renderTaskButton('stannyDinner', tasks.stannyDinner, 'Ate', 'Ate!', 'emerald');
 
-            // Render Appetite Note Chips
+            // Render Appetite Note Chips & Custom Inputs
             renderNoteChips('chips-stannyBreakfast', notes.stannyBreakfastNote);
             renderNoteChips('chips-stannyDinner', notes.stannyDinnerNote);
+
+            const customAmInput = document.getElementById('custom-note-stannyBreakfastNote');
+            const customPmInput = document.getElementById('custom-note-stannyDinnerNote');
+            const presetLabels = ['Ate everything', 'Ate half', 'Picked at it', 'Refused'];
+            if (customAmInput && document.activeElement !== customAmInput) {
+                customAmInput.value = (notes.stannyBreakfastNote && !presetLabels.includes(notes.stannyBreakfastNote)) ? notes.stannyBreakfastNote : '';
+            }
+            if (customPmInput && document.activeElement !== customPmInput) {
+                customPmInput.value = (notes.stannyDinnerNote && !presetLabels.includes(notes.stannyDinnerNote)) ? notes.stannyDinnerNote : '';
+            }
 
             // 3. Render Benny's Blue Droppies (4x per day)
             let blueCount = 0;
@@ -1285,7 +1547,9 @@
             });
             document.getElementById('blue-drops-badge').textContent = `${blueCount} of 4`;
 
-            // 4. Render White Droppy
+            // 4. Render White Droppy (1x per day)
+            const whiteDone = tasks.whiteDrop1?.done ? 1 : 0;
+            document.getElementById('white-drop-badge').textContent = `${whiteDone} of 1`;
             renderTaskButton('whiteDrop1', tasks.whiteDrop1, 'Given', 'Done', 'slate');
 
             // 5. Render Activity Log
@@ -1306,11 +1570,11 @@
                 if (labelSpan) labelSpan.textContent = doneText;
 
                 if (theme === 'blue') {
-                    btn.className = "blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-display font-bold text-xs flex items-center gap-1.5 shadow-xs transition active:scale-95";
+                    btn.className = "blue-toggle-btn shrink-0 min-h-[48px] px-4 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-display font-bold text-xs flex items-center gap-1.5 shadow-xs transition active:scale-95";
                 } else if (theme === 'slate') {
-                    btn.className = "white-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-slate-800 bg-slate-800 text-white font-display font-bold text-sm flex items-center gap-2 shadow-xs transition active:scale-95";
+                    btn.className = "white-toggle-btn shrink-0 min-h-[48px] px-4 rounded-2xl border-2 border-slate-800 bg-slate-800 text-white font-display font-bold text-sm flex items-center gap-2 shadow-xs transition active:scale-95";
                 } else {
-                    const heightClass = taskKey.startsWith('stanny') ? 'h-10 px-3.5 rounded-xl text-xs gap-1.5' : 'h-12 px-4 rounded-2xl text-sm gap-2';
+                    const heightClass = taskKey.startsWith('stanny') ? 'min-h-[44px] px-3.5 rounded-xl text-xs gap-1.5' : 'min-h-[48px] px-4 rounded-2xl text-sm gap-2';
                     btn.className = `task-toggle-btn shrink-0 ${heightClass} border-2 border-emerald-600 bg-emerald-600 text-white font-display font-bold flex items-center shadow-xs transition active:scale-95`;
                 }
             } else {
@@ -1327,11 +1591,11 @@
                 if (labelSpan) labelSpan.textContent = defaultText;
 
                 if (theme === 'blue') {
-                    btn.className = "blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-100/70 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95";
+                    btn.className = "blue-toggle-btn shrink-0 min-h-[48px] px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-100/70 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95";
                 } else if (theme === 'slate') {
-                    btn.className = "white-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95";
+                    btn.className = "white-toggle-btn shrink-0 min-h-[48px] px-4 rounded-2xl border-2 border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95";
                 } else {
-                    const heightClass = taskKey.startsWith('stanny') ? 'h-10 px-3.5 rounded-xl text-xs gap-1.5' : 'h-12 px-4 rounded-2xl text-sm gap-2';
+                    const heightClass = taskKey.startsWith('stanny') ? 'min-h-[44px] px-3.5 rounded-xl text-xs gap-1.5' : 'min-h-[48px] px-4 rounded-2xl text-sm gap-2';
                     btn.className = `task-toggle-btn shrink-0 ${heightClass} border-2 border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100 font-display font-bold flex items-center transition active:scale-95`;
                 }
             }
@@ -1345,12 +1609,12 @@
                 const chipLabel = btn.textContent.trim();
                 if (activeNote && chipLabel === activeNote) {
                     if (chipLabel === 'Refused') {
-                        btn.className = "note-chip text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-600 text-white shadow-2xs transition";
+                        btn.className = "note-chip text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-rose-600 text-white shadow-2xs transition";
                     } else {
-                        btn.className = "note-chip text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-2xs transition";
+                        btn.className = "note-chip text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-amber-500 text-white shadow-2xs transition";
                     }
                 } else {
-                    btn.className = "note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition";
+                    btn.className = "note-chip text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition";
                 }
             });
         }
@@ -1408,20 +1672,26 @@
         document.getElementById('prev-day-btn').addEventListener('click', () => {
             selectedDate.setDate(selectedDate.getDate() - 1);
             updateDateHeader();
-            subscribeToDate(selectedDate);
+            renderCurrentView();
         });
 
         document.getElementById('next-day-btn').addEventListener('click', () => {
-            if (isToday(selectedDate)) return;
             selectedDate.setDate(selectedDate.getDate() + 1);
             updateDateHeader();
-            subscribeToDate(selectedDate);
+            renderCurrentView();
         });
 
         document.getElementById('jump-today-btn').addEventListener('click', () => {
             selectedDate = new Date();
             updateDateHeader();
-            subscribeToDate(selectedDate);
+            renderCurrentView();
+        });
+
+        document.getElementById('date-picker-input').addEventListener('change', (e) => {
+            if (!e.target.value) return;
+            selectedDate = parseDateKeyLocal(e.target.value);
+            updateDateHeader();
+            renderCurrentView();
         });
 
         // Profile Modal Controls
@@ -1473,13 +1743,13 @@
             if (tabName === 'daily') {
                 dailyView.classList.remove('hidden');
                 statsView.classList.add('hidden');
-                dailyBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-amber-500 text-white shadow-xs transition";
-                statsBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition";
+                dailyBtn.className = "min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-amber-500 text-white shadow-xs transition";
+                statsBtn.className = "min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition";
             } else {
                 dailyView.classList.add('hidden');
                 statsView.classList.remove('hidden');
-                statsBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-stone-900 text-white shadow-xs transition";
-                dailyBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition";
+                statsBtn.className = "min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-stone-900 text-white shadow-xs transition";
+                dailyBtn.className = "min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition";
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 loadStatistics();
             }
@@ -1488,11 +1758,11 @@
         window.setStatsRange = function(rangeVal) {
             selectedStatsRange = rangeVal;
             document.querySelectorAll('.stats-range-btn').forEach(btn => {
-                btn.className = "stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition";
+                btn.className = "stats-range-btn min-h-[40px] py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition";
             });
             const activeBtn = document.getElementById(`range-btn-${rangeVal}`);
             if (activeBtn) {
-                activeBtn.className = "stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs bg-stone-900 text-white shadow-2xs transition";
+                activeBtn.className = "stats-range-btn min-h-[40px] py-2 px-1 rounded-xl font-display font-bold text-xs bg-stone-900 text-white shadow-2xs transition";
             }
             loadStatistics();
         };
@@ -1505,11 +1775,11 @@
             if (isSamplePreviewMode) {
                 banner.classList.remove('hidden');
                 toggleBtn.textContent = "Real Logs";
-                toggleBtn.className = "px-2.5 py-1.5 rounded-xl bg-stone-900 text-white font-display font-bold text-[11px] transition";
+                toggleBtn.className = "min-h-[36px] px-2.5 py-1.5 rounded-xl bg-stone-900 text-white font-display font-bold text-[11px] transition";
             } else {
                 banner.classList.add('hidden');
                 toggleBtn.textContent = "Preview Sample";
-                toggleBtn.className = "px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition";
+                toggleBtn.className = "min-h-[36px] px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition";
             }
             loadStatistics();
         };
@@ -1564,55 +1834,9 @@
         }
 
         window.loadStatistics = function() {
-            if (!activeHouseholdHash) return;
-
-            const refreshIcon = document.getElementById('stats-refresh-icon');
-            if (refreshIcon) refreshIcon.classList.add('animate-spin');
-
-            try {
-                let docsByDate = {};
-                const prefix = `${activeHouseholdHash}_`;
-
-                if (isSamplePreviewMode) {
-                    docsByDate = generateSampleDocsByDate();
-                } else {
-                    const localStore = getLocalDocsStore();
-                    Object.keys(localStore).forEach(docId => {
-                        if (docId.startsWith(prefix)) {
-                            const dateStr = localStore[docId].date || docId.replace(prefix, '');
-                            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-                                docsByDate[dateStr] = localStore[docId];
-                            }
-                        }
-                    });
-
-                    // Also query Gun.js peers for any recent historical days
-                    if (householdNode) {
-                        householdNode.get('days').map().once((remoteRecord, dateKey) => {
-                            if (!remoteRecord || !remoteRecord.payload || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
-                            try {
-                                const parsed = JSON.parse(remoteRecord.payload);
-                                const existing = docsByDate[dateKey];
-                                if (!existing || (parsed.updatedAt || 0) >= (existing.updatedAt || 0)) {
-                                    docsByDate[dateKey] = parsed;
-                                    saveLocalDoc(`${prefix}${dateKey}`, parsed);
-                                    if (activeTab === 'stats' && !isSamplePreviewMode) {
-                                        renderStatsForCurrentRange(docsByDate);
-                                    }
-                                }
-                            } catch (_) {}
-                        });
-                    }
-                }
-
-                renderStatsForCurrentRange(docsByDate);
-            } catch (err) {
-                console.error("Statistics calculation error:", err);
-            } finally {
-                if (refreshIcon) {
-                    setTimeout(() => refreshIcon.classList.remove('animate-spin'), 300);
-                }
-            }
+            if (!activeNtfyTopic) return;
+            const docsByDate = isSamplePreviewMode ? generateSampleDocsByDate() : householdDays;
+            renderStatsForCurrentRange(docsByDate);
         };
 
         function renderStatsForCurrentRange(docsByDate) {
@@ -1622,7 +1846,7 @@
 
             let targetDateKeys = [];
             if (selectedStatsRange === 'all') {
-                const existingKeys = Object.keys(docsByDate).filter(k => k <= todayKey).sort();
+                const existingKeys = Object.keys(docsByDate).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayKey).sort();
                 if (existingKeys.length === 0) {
                     targetDateKeys = [todayKey];
                 } else {
@@ -1780,10 +2004,10 @@
             document.getElementById('bar-blue4').style.width = `${b4Pct}%`;
 
             const slots = [
-                { name: 'Dose 1 • Morning', missed: totalDays - blue1Count, barEl: document.getElementById('bar-blue1'), labelEl: document.getElementById('label-slot-blue1') },
-                { name: 'Dose 2 • Midday', missed: totalDays - blue2Count, barEl: document.getElementById('bar-blue2'), labelEl: document.getElementById('label-slot-blue2') },
-                { name: 'Dose 3 • Afternoon', missed: totalDays - blue3Count, barEl: document.getElementById('bar-blue3'), labelEl: document.getElementById('label-slot-blue3') },
-                { name: 'Dose 4 • Evening', missed: totalDays - blue4Count, barEl: document.getElementById('bar-blue4'), labelEl: document.getElementById('label-slot-blue4') }
+                { name: 'Dose 1 — Morning', missed: totalDays - blue1Count, barEl: document.getElementById('bar-blue1'), labelEl: document.getElementById('label-slot-blue1') },
+                { name: 'Dose 2 — Midday', missed: totalDays - blue2Count, barEl: document.getElementById('bar-blue2'), labelEl: document.getElementById('label-slot-blue2') },
+                { name: 'Dose 3 — Afternoon', missed: totalDays - blue3Count, barEl: document.getElementById('bar-blue3'), labelEl: document.getElementById('label-slot-blue3') },
+                { name: 'Dose 4 — Evening', missed: totalDays - blue4Count, barEl: document.getElementById('bar-blue4'), labelEl: document.getElementById('label-slot-blue4') }
             ];
             const maxMissed = Math.max(...slots.map(s => s.missed));
             slots.forEach(s => {
@@ -1878,11 +2102,11 @@
                 document.getElementById('sample-stats-banner').classList.add('hidden');
                 const toggleBtn = document.getElementById('toggle-demo-stats-btn');
                 toggleBtn.textContent = "Preview Sample";
-                toggleBtn.className = "px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition";
+                toggleBtn.className = "min-h-[36px] px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition";
             }
             selectedDate = parseDateKeyLocal(dateKey);
             updateDateHeader();
-            subscribeToDate(selectedDate);
+            renderCurrentView();
             switchTab('daily');
         };
 
