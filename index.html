@@ -6,6 +6,8 @@
     <title>Benny & Stanny Care Tracker</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Gun.js Zero-Setup Peer-to-Peer Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +42,6 @@
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
         }
-        /* Smooth check bounce */
         @keyframes popCheck {
             0% { transform: scale(0.85); }
             50% { transform: scale(1.1); }
@@ -49,7 +50,6 @@
         .animate-pop {
             animation: popCheck 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        /* Custom subtle scrollbars */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -58,11 +58,9 @@
             background: #D6CEC2;
             border-radius: 9999px;
         }
-        /* iOS safe area support for fixed bottom tab bar */
         .pb-safe-nav {
             padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
         }
-        /* Smooth SVG ring transition */
         .svg-ring-progress {
             transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -78,7 +76,7 @@
             </div>
             <h1 class="font-display font-extrabold text-xl text-center text-warm-900">Benny & Stanny Tracker</h1>
             <p class="text-xs text-stone-500 text-center mt-1.5 mb-6 leading-relaxed">
-                Enter your shared Household Code so only you and your wife can view or update your dogs' daily logs.
+                Enter your shared Household Code so both phones automatically sync your dogs' daily logs in real time.
             </p>
 
             <form id="household-unlock-form" class="space-y-4">
@@ -106,7 +104,7 @@
 
             <div class="mt-5 pt-4 border-t border-stone-100 text-center">
                 <p class="text-[11px] text-stone-400 leading-relaxed">
-                    Use the exact same code on both of your phones. Your code stays remembered on this device.
+                    Use the exact same code on both of your phones. Not case-sensitive and stays remembered on this device.
                 </p>
             </div>
         </div>
@@ -156,7 +154,7 @@
                     <div id="modal-household-code-display" class="text-xs font-display font-bold text-stone-700 truncate">••••••</div>
                 </div>
                 <button type="button" id="lock-household-btn" class="shrink-0 px-3 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-600 hover:text-rose-700 text-xs font-semibold transition flex items-center gap-1.5">
-                    <i class="ph-bold ph-lock-simple"></i> Change / Lock
+                    <i class="ph-bold ph-lock-simple"></i> Lock / Change Code
                 </button>
             </div>
         </div>
@@ -184,14 +182,19 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-warm-900 leading-tight truncate">Benny & Stanny</h1>
-                    <div class="flex items-center gap-1.5 text-xs text-stone-500">
-                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                        <span id="sync-status-text" class="truncate">Live Household Sync</span>
-                        <span class="text-stone-300">•</span>
-                        <span id="header-code-pill" class="inline-flex items-center gap-0.5 font-semibold text-amber-800 truncate">
+                    <div class="flex items-center gap-1.5 text-xs text-stone-500 flex-wrap">
+                        <span id="sync-status-badge" class="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                            <span id="sync-status-text">Live Sync</span>
+                        </span>
+                        <button type="button" id="manual-sync-btn" onclick="triggerManualSync()" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-stone-200/70 hover:bg-stone-300/70 text-[10px] font-bold text-stone-700 transition" title="Sync Now">
+                            <i id="manual-sync-icon" class="ph-bold ph-arrows-clockwise text-[10px]"></i>
+                            <span>Sync Now</span>
+                        </button>
+                        <button type="button" id="header-code-pill" class="inline-flex items-center gap-0.5 font-semibold text-amber-800 hover:underline truncate">
                             <i class="ph-fill ph-lock-simple text-[10px]"></i>
                             <span id="header-code-label">Private</span>
-                        </span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -292,10 +295,10 @@
 
                             <!-- Quick Appetite Chips for Stanny Breakfast -->
                             <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="chips-stannyBreakfast">
-                                <button onclick="setStannyNote('stannyBreakfastNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
-                                <button onclick="setStannyNote('stannyBreakfastNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
-                                <button onclick="setStannyNote('stannyBreakfastNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
-                                <button onclick="setStannyNote('stannyBreakfastNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
+                                <button type="button" onclick="setStannyNote('stannyBreakfastNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
                             </div>
                         </div>
                     </div>
@@ -338,13 +341,26 @@
 
                             <!-- Quick Appetite Chips for Stanny Dinner -->
                             <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="chips-stannyDinner">
-                                <button onclick="setStannyNote('stannyDinnerNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
-                                <button onclick="setStannyNote('stannyDinnerNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
-                                <button onclick="setStannyNote('stannyDinnerNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
-                                <button onclick="setStannyNote('stannyDinnerNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
+                                <button type="button" onclick="setStannyNote('stannyDinnerNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: BENNY'S MEDICATIONS -->
+            <section class="mb-6">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h2 class="font-display font-bold text-base text-warm-900 flex items-center gap-2">
+                        <i class="ph-fill ph-eyedropper text-blue-600 text-lg"></i>
+                        Benny's Medications
+                    </h2>
+                    <span class="text-xs font-medium text-stone-400">Daily Drops</span>
+                </div>
+
                 <!-- BLUE DROPPIES (4x PER DAY) -->
                 <div class="bg-blue-50/70 rounded-3xl p-4 border border-blue-200/80 shadow-2xs mb-3.5">
                     <div class="flex items-center justify-between mb-3">
@@ -366,7 +382,7 @@
                         <!-- Dose 1 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 1 <span class="text-xs font-normal text-stone-400">(Morning)</span></div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 1 • Morning</div>
                                 <div id="meta-blueDrop1" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop1" onclick="toggleTask('blueDrop1', 'Benny Blue Droppy #1')"
@@ -379,7 +395,7 @@
                         <!-- Dose 2 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 2 <span class="text-xs font-normal text-stone-400">(Midday)</span></div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 2 • Midday</div>
                                 <div id="meta-blueDrop2" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop2" onclick="toggleTask('blueDrop2', 'Benny Blue Droppy #2')"
@@ -392,7 +408,7 @@
                         <!-- Dose 3 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 3 <span class="text-xs font-normal text-stone-400">(Afternoon)</span></div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 3 • Afternoon</div>
                                 <div id="meta-blueDrop3" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop3" onclick="toggleTask('blueDrop3', 'Benny Blue Droppy #3')"
@@ -405,7 +421,7 @@
                         <!-- Dose 4 -->
                         <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-stone-800">Dose 4 <span class="text-xs font-normal text-stone-400">(Evening)</span></div>
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 4 • Evening</div>
                                 <div id="meta-blueDrop4" class="text-xs text-stone-400 font-medium truncate">Pending</div>
                             </div>
                             <button id="btn-blueDrop4" onclick="toggleTask('blueDrop4', 'Benny Blue Droppy #4')"
@@ -427,9 +443,9 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-display font-bold text-base text-stone-900">White Droppy</h3>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">1x Daily</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">1x/day</span>
                                 </div>
-                                <p id="meta-whiteDrop1" class="text-xs text-stone-400 font-medium truncate">Not given yet</p>
+                                <p id="meta-whiteDrop1" class="text-xs text-stone-400 font-medium truncate">Daily Dose • Not given yet</p>
                             </div>
                         </div>
 
@@ -521,7 +537,7 @@
                     </div>
                 </div>
 
-                <!-- Dual SVG Circular Progress Rings (Explicit Dimensions) -->
+                <!-- Dual SVG Circular Progress Rings -->
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <!-- Ring 1: Overall Meals Fed -->
                     <div class="bg-stone-50/90 rounded-2xl p-3 border border-stone-200/70 flex flex-col items-center text-center">
@@ -612,6 +628,19 @@
                     </div>
                 </div>
             </section>
+
+            <!-- SECTION 2: BENNY'S DROPPIES ADHERENCE -->
+            <section class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/80 shadow-2xs">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-eyedropper text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-stone-900 leading-tight">Benny's Droppies Adherence</h3>
+                        <p class="text-xs text-stone-500">Completed doses & missed drop detection</p>
+                    </div>
+                </div>
+
                 <!-- Blue Droppies (4x/day) -->
                 <div class="bg-blue-50/75 rounded-2xl p-3.5 border border-blue-200/80 mb-3.5">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -631,7 +660,7 @@
                         <!-- Morning #1 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue1" class="font-semibold text-stone-700">Morning #1</span>
+                                <span id="label-slot-blue1" class="font-semibold text-stone-700">Dose 1 • Morning</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue1-count">0/0</span> (<span id="stat-blue1-pct">0%</span>)
                                 </span>
@@ -644,7 +673,7 @@
                         <!-- Midday #2 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue2" class="font-semibold text-stone-700">Midday #2</span>
+                                <span id="label-slot-blue2" class="font-semibold text-stone-700">Dose 2 • Midday</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue2-count">0/0</span> (<span id="stat-blue2-pct">0%</span>)
                                 </span>
@@ -657,7 +686,7 @@
                         <!-- Afternoon #3 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue3" class="font-semibold text-stone-700">Afternoon #3</span>
+                                <span id="label-slot-blue3" class="font-semibold text-stone-700">Dose 3 • Afternoon</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue3-count">0/0</span> (<span id="stat-blue3-pct">0%</span>)
                                 </span>
@@ -670,7 +699,7 @@
                         <!-- Evening #4 -->
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span id="label-slot-blue4" class="font-semibold text-stone-700">Evening #4</span>
+                                <span id="label-slot-blue4" class="font-semibold text-stone-700">Dose 4 • Evening</span>
                                 <span class="font-display font-bold text-blue-900">
                                     <span id="stat-blue4-count">0/0</span> (<span id="stat-blue4-pct">0%</span>)
                                 </span>
@@ -754,42 +783,25 @@
         </div>
     </nav>
 
-    <!-- Firebase & App Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, updateDoc, arrayUnion, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Zero-Setup Peer-to-Peer Sync & App Logic -->
+    <script>
+        // Storage Keys
+        const STORAGE_CODE_KEY = 'benny_stanny_household_code_v2';
+        const STORAGE_NAME_KEY = 'benny_stanny_user_name_v2';
+        const STORAGE_LOCAL_DOCS_KEY = 'benny_stanny_local_docs_v2';
 
-        // Firebase Initialization with Graceful Offline/Local Fallback
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'benny-stanny-tracker';
-        const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-
-        let app = null;
-        let auth = null;
-        let db = null;
-        let useCloudSync = false;
-
-        if (hasFirebaseConfig) {
-            try {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-                useCloudSync = true;
-            } catch (e) {
-                console.warn("Firebase config unavailable, running in local device sync mode.", e);
-                useCloudSync = false;
-            }
-        }
-
-        // Local Storage Keys
-        const STORAGE_CODE_KEY = `benny_stanny_household_code_${appId}`;
-        const STORAGE_NAME_KEY = `benny_stanny_user_name_${appId}`;
-        const STORAGE_LOCAL_DOCS_KEY = `benny_stanny_local_docs_${appId}`;
+        // Public Gun.js Relay Peers for Cross-Phone Real-Time Sync
+        const GUN_PEERS = [
+            'https://gun-manhattan.herokuapp.com/gun',
+            'https://peer.wallie.io/gun',
+            'https://gun-us.herokuapp.com/gun',
+            'https://relay.peer.ooo/gun'
+        ];
 
         // App State
-        let currentUser = null;
-        let unsubscribeDateListener = null;
+        let gunInstance = null;
+        let householdNode = null;
+        let activeDateListener = null;
         let selectedDate = new Date();
         let currentDayData = {};
         let userProfileName = "";
@@ -800,8 +812,9 @@
         let isSamplePreviewMode = false;
         let lastUndoAction = null;
         let toastTimeout = null;
+        let isPeerConnected = false;
 
-        // Task Definitions
+        // Core 7 Tasks (2 Meals + 4 Blue Droppies + 1 White Droppy)
         const CORE_TASKS = ['breakfastFed', 'dinnerFed', 'blueDrop1', 'blueDrop2', 'blueDrop3', 'blueDrop4', 'whiteDrop1'];
 
         // Normalize Household Code (case-insensitive & whitespace-trimmed)
@@ -813,12 +826,11 @@
         async function hashHouseholdCode(normalizedCode) {
             if (window.crypto && window.crypto.subtle) {
                 const encoder = new TextEncoder();
-                const data = encoder.encode(`benny-stanny-v1:${normalizedCode}`);
+                const data = encoder.encode(`benny-stanny-v2:${normalizedCode}`);
                 const hashBuffer = await crypto.subtle.digest('SHA-256', data);
                 const hashArray = Array.from(new Uint8Array(hashBuffer));
                 return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
             }
-            // Fallback deterministic hash if subtle crypto unavailable
             let h = 2166136261;
             for (let i = 0; i < normalizedCode.length; i++) {
                 h ^= normalizedCode.charCodeAt(i);
@@ -827,7 +839,7 @@
             return `hh_${(h >>> 0).toString(16)}`;
         }
 
-        // Local Fallback Store Helpers (so app works seamlessly even when not hosted with Firebase)
+        // Local Storage Cache Helpers
         function getLocalDocsStore() {
             try {
                 return JSON.parse(localStorage.getItem(STORAGE_LOCAL_DOCS_KEY) || '{}');
@@ -844,48 +856,82 @@
             } catch (_) {}
         }
 
-        // Initialize Authentication & Household Gate
-        async function initApp() {
-            if (useCloudSync && auth) {
-                try {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                } catch (err) {
-                    console.warn("Cloud auth fallback to local mode:", err);
-                    useCloudSync = false;
+        // Initialize Gun.js Peer-to-Peer Sync
+        function initGunSync(householdHash) {
+            try {
+                if (typeof Gun === 'undefined') {
+                    updateSyncStatus(false);
+                    return;
                 }
-            }
+                if (!gunInstance) {
+                    gunInstance = Gun({
+                        peers: GUN_PEERS,
+                        localStorage: false
+                    });
 
-            if (useCloudSync && auth) {
-                onAuthStateChanged(auth, async (user) => {
-                    if (!user) return;
-                    currentUser = user;
-                    updateSyncIndicator(true);
-                    await checkSavedHouseholdCode();
-                });
-            } else {
-                currentUser = { uid: 'local-device-user' };
-                updateSyncIndicator(false);
-                await checkSavedHouseholdCode();
+                    gunInstance.on('hi', () => {
+                        isPeerConnected = true;
+                        updateSyncStatus(true);
+                    });
+
+                    gunInstance.on('bye', () => {
+                        // Keep checking connection status gracefully
+                        setTimeout(() => {
+                            if (!isPeerConnected) updateSyncStatus(false);
+                        }, 3000);
+                    });
+                }
+
+                const namespace = `benny-stanny-tracker-v2-${householdHash}`;
+                householdNode = gunInstance.get(namespace);
+                // Optimistically show Live Sync while connecting to peers
+                updateSyncStatus(navigator.onLine);
+            } catch (err) {
+                console.warn("Gun.js init fallback to local cache:", err);
+                updateSyncStatus(false);
             }
         }
 
-        function updateSyncIndicator(isCloud) {
+        function updateSyncStatus(online) {
+            const badge = document.getElementById('sync-status-badge');
             const dot = document.getElementById('sync-dot');
             const text = document.getElementById('sync-status-text');
-            if (isCloud) {
+            if (online) {
+                badge.className = "inline-flex items-center gap-1 font-semibold text-emerald-700";
                 dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0";
-                text.textContent = "Live Cloud Sync";
+                text.textContent = "Live Sync";
             } else {
+                badge.className = "inline-flex items-center gap-1 font-semibold text-amber-700";
                 dot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
-                text.textContent = "Device Sync Ready";
+                text.textContent = "Local Cache";
             }
         }
 
-        async function checkSavedHouseholdCode() {
+        window.addEventListener('online', () => {
+            updateSyncStatus(true);
+            if (activeHouseholdHash) subscribeToDate(selectedDate);
+        });
+        window.addEventListener('offline', () => updateSyncStatus(false));
+
+        // Manual Sync Trigger
+        window.triggerManualSync = function() {
+            const icon = document.getElementById('manual-sync-icon');
+            if (icon) icon.classList.add('animate-spin');
+
+            if (activeHouseholdHash) {
+                subscribeToDate(selectedDate);
+                if (activeTab === 'stats') {
+                    loadStatistics();
+                }
+            }
+            showToast("Syncing household logs...", false);
+            setTimeout(() => {
+                if (icon) icon.classList.remove('animate-spin');
+            }, 700);
+        };
+
+        // App Initialization
+        async function initApp() {
             const savedCode = localStorage.getItem(STORAGE_CODE_KEY);
             if (savedCode && normalizeCode(savedCode).length >= 3) {
                 await unlockHousehold(savedCode, true);
@@ -909,12 +955,12 @@
             activeHouseholdHash = await hashHouseholdCode(normalized);
             localStorage.setItem(STORAGE_CODE_KEY, normalized);
 
-            // Update UI badges
+            initGunSync(activeHouseholdHash);
+
             document.getElementById('header-code-label').textContent = normalized;
             document.getElementById('modal-household-code-display').textContent = normalized;
             document.getElementById('household-lock-screen').classList.add('hidden');
 
-            // Load user profile name and subscribe to active date
             loadUserProfile();
             updateDateHeader();
             subscribeToDate(selectedDate);
@@ -938,10 +984,10 @@
 
         // Lock / Change Code Handler
         document.getElementById('lock-household-btn').addEventListener('click', () => {
-            if (unsubscribeDateListener) {
-                unsubscribeDateListener();
-                unsubscribeDateListener = null;
+            if (activeDateListener && typeof activeDateListener.off === 'function') {
+                activeDateListener.off();
             }
+            activeDateListener = null;
             localStorage.removeItem(STORAGE_CODE_KEY);
             activeHouseholdCode = "";
             activeHouseholdHash = "";
@@ -949,6 +995,13 @@
             document.getElementById('profile-modal').classList.add('hidden');
             document.getElementById('household-code-input').value = "";
             document.getElementById('household-lock-screen').classList.remove('hidden');
+        });
+
+        // Header Lock Pill opens Profile/Household Modal
+        document.getElementById('header-code-pill').addEventListener('click', () => {
+            document.getElementById('custom-name-input').value = userProfileName;
+            document.getElementById('modal-household-code-display').textContent = activeHouseholdCode || '••••••';
+            document.getElementById('profile-modal').classList.remove('hidden');
         });
 
         // Load User Profile Name
@@ -1030,58 +1083,82 @@
             subLabel.textContent = fullDateStr;
         }
 
-        // Subscribe to Selected Date Document (Cloud + Local Mirror)
+        // Subscribe to Selected Date Document via Gun.js + Local Cache
         function subscribeToDate(dateObj) {
-            if (!currentUser || !activeHouseholdHash) return;
-            if (unsubscribeDateListener) {
-                unsubscribeDateListener();
-                unsubscribeDateListener = null;
+            if (!activeHouseholdHash) return;
+            if (activeDateListener && typeof activeDateListener.off === 'function') {
+                activeDateListener.off();
             }
 
             const dateKey = getDateKey(dateObj);
             const docId = `${activeHouseholdHash}_${dateKey}`;
 
-            // Immediately render local cached copy if present
+            // Load cached copy immediately
             const localStore = getLocalDocsStore();
             if (localStore[docId]) {
                 currentDayData = localStore[docId];
-                renderDayUI(currentDayData);
             } else {
-                currentDayData = { date: dateKey, householdHash: activeHouseholdHash, tasks: {}, notes: {}, history: [] };
-                renderDayUI(currentDayData);
+                currentDayData = { date: dateKey, updatedAt: 0, tasks: {}, notes: {}, history: [] };
             }
+            renderDayUI(currentDayData);
 
-            if (useCloudSync && db) {
-                const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
-                unsubscribeDateListener = onSnapshot(
-                    dayDocRef,
-                    (snapshot) => {
-                        if (snapshot.exists()) {
-                            currentDayData = snapshot.data();
+            // Subscribe to real-time updates from Gun.js peers
+            if (householdNode) {
+                const dayRef = householdNode.get('days').get(dateKey);
+                activeDateListener = dayRef.on((remoteRecord) => {
+                    if (!remoteRecord || !remoteRecord.payload) return;
+                    try {
+                        const parsed = JSON.parse(remoteRecord.payload);
+                        const remoteTs = parsed.updatedAt || 0;
+                        const localTs = currentDayData.updatedAt || 0;
+
+                        if (remoteTs >= localTs) {
+                            currentDayData = parsed;
                             saveLocalDoc(docId, currentDayData);
-                        } else {
-                            currentDayData = { date: dateKey, householdHash: activeHouseholdHash, tasks: {}, notes: {}, history: [] };
+                            if (getDateKey(selectedDate) === dateKey) {
+                                renderDayUI(currentDayData);
+                            }
                         }
-                        renderDayUI(currentDayData);
-                    },
-                    (error) => {
-                        console.warn("Firestore snapshot listener fallback:", error);
+                    } catch (e) {
+                        console.warn("Payload parse skipped:", e);
                     }
-                );
+                });
+            }
+        }
+
+        // Broadcast Updated Day Record to Gun.js Peers & Local Cache
+        function persistDayRecord(dateKey, recordObj) {
+            const docId = `${activeHouseholdHash}_${dateKey}`;
+            const stampedRecord = {
+                ...recordObj,
+                date: dateKey,
+                updatedAt: Date.now()
+            };
+            currentDayData = stampedRecord;
+            saveLocalDoc(docId, stampedRecord);
+            renderDayUI(stampedRecord);
+
+            if (householdNode) {
+                try {
+                    householdNode.get('days').get(dateKey).put({
+                        payload: JSON.stringify(stampedRecord),
+                        updatedAt: stampedRecord.updatedAt
+                    });
+                } catch (err) {
+                    console.warn("Peer broadcast deferred:", err);
+                }
             }
         }
 
         // Toggle Task Completion
-        window.toggleTask = async function(taskKey, taskLabel) {
-            if (!currentUser || !activeHouseholdHash) return;
+        window.toggleTask = function(taskKey, taskLabel) {
+            if (!activeHouseholdHash) return;
             if (!userProfileName) {
                 document.getElementById('profile-modal').classList.remove('hidden');
                 return;
             }
 
             const dateKey = getDateKey(selectedDate);
-            const docId = `${activeHouseholdHash}_${dateKey}`;
-
             const existingTasks = currentDayData.tasks || {};
             const prevTaskState = existingTasks[taskKey] || { done: false };
             const isNowDone = !prevTaskState.done;
@@ -1099,55 +1176,33 @@
                 undone: !isNowDone
             };
 
-            // Optimistic UI & Local Mirror Update
-            const updatedTasks = { ...existingTasks, [taskKey]: newTaskState };
-            const updatedHistory = [...(currentDayData.history || []), historyEntry];
-            currentDayData = {
+            const updatedRecord = {
                 ...currentDayData,
-                date: dateKey,
-                householdHash: activeHouseholdHash,
-                tasks: updatedTasks,
-                history: updatedHistory
+                tasks: { ...existingTasks, [taskKey]: newTaskState },
+                notes: currentDayData.notes || {},
+                history: [...(currentDayData.history || []), historyEntry]
             };
-            saveLocalDoc(docId, currentDayData);
-            renderDayUI(currentDayData);
+
+            persistDayRecord(dateKey, updatedRecord);
 
             lastUndoAction = {
-                docId,
                 dateKey,
                 taskKey,
                 prevTaskState,
                 taskLabel
             };
             showToast(isNowDone ? `${taskLabel} marked by ${userProfileName}` : `${taskLabel} unchecked`, true);
-
-            if (useCloudSync && db) {
-                try {
-                    const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
-                    await setDoc(dayDocRef, {
-                        date: dateKey,
-                        householdHash: activeHouseholdHash,
-                        tasks: {
-                            [taskKey]: newTaskState
-                        },
-                        history: arrayUnion(historyEntry)
-                    }, { merge: true });
-                } catch (err) {
-                    console.warn("Cloud write queued locally:", err);
-                }
-            }
         };
 
         // Set Stanny Appetite Note
-        window.setStannyNote = async function(noteKey, noteText) {
-            if (!currentUser || !activeHouseholdHash) return;
+        window.setStannyNote = function(noteKey, noteText) {
+            if (!activeHouseholdHash) return;
             if (!userProfileName) {
                 document.getElementById('profile-modal').classList.remove('hidden');
                 return;
             }
 
             const dateKey = getDateKey(selectedDate);
-            const docId = `${activeHouseholdHash}_${dateKey}`;
             const currentNote = (currentDayData.notes || {})[noteKey];
             const newValue = currentNote === noteText ? null : noteText;
             const timeStr = formatTimeNow();
@@ -1161,39 +1216,20 @@
                 undone: !newValue
             };
 
-            const updatedNotes = { ...(currentDayData.notes || {}), [noteKey]: newValue };
-            const updatedHistory = [...(currentDayData.history || []), historyEntry];
-            currentDayData = {
+            const updatedRecord = {
                 ...currentDayData,
-                date: dateKey,
-                householdHash: activeHouseholdHash,
-                notes: updatedNotes,
-                history: updatedHistory
+                tasks: currentDayData.tasks || {},
+                notes: { ...(currentDayData.notes || {}), [noteKey]: newValue },
+                history: [...(currentDayData.history || []), historyEntry]
             };
-            saveLocalDoc(docId, currentDayData);
-            renderDayUI(currentDayData);
 
-            if (useCloudSync && db) {
-                try {
-                    const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
-                    await setDoc(dayDocRef, {
-                        date: dateKey,
-                        householdHash: activeHouseholdHash,
-                        notes: {
-                            [noteKey]: newValue
-                        },
-                        history: arrayUnion(historyEntry)
-                    }, { merge: true });
-                } catch (err) {
-                    console.warn("Cloud note write queued locally:", err);
-                }
-            }
+            persistDayRecord(dateKey, updatedRecord);
         };
 
         // Undo Handler
-        document.getElementById('toast-undo-btn').addEventListener('click', async () => {
-            if (!lastUndoAction || !currentUser) return;
-            const { docId, dateKey, taskKey, prevTaskState, taskLabel } = lastUndoAction;
+        document.getElementById('toast-undo-btn').addEventListener('click', () => {
+            if (!lastUndoAction) return;
+            const { dateKey, taskKey, prevTaskState, taskLabel } = lastUndoAction;
             lastUndoAction = null;
             hideToast();
 
@@ -1206,29 +1242,14 @@
                 undone: true
             };
 
-            const updatedTasks = { ...(currentDayData.tasks || {}), [taskKey]: prevTaskState };
-            const updatedHistory = [...(currentDayData.history || []), historyEntry];
-            currentDayData = {
+            const updatedRecord = {
                 ...currentDayData,
-                date: dateKey,
-                householdHash: activeHouseholdHash,
-                tasks: updatedTasks,
-                history: updatedHistory
+                tasks: { ...(currentDayData.tasks || {}), [taskKey]: prevTaskState },
+                notes: currentDayData.notes || {},
+                history: [...(currentDayData.history || []), historyEntry]
             };
-            saveLocalDoc(docId, currentDayData);
-            renderDayUI(currentDayData);
 
-            if (useCloudSync && db) {
-                try {
-                    const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
-                    await updateDoc(dayDocRef, {
-                        [`tasks.${taskKey}`]: prevTaskState,
-                        history: arrayUnion(historyEntry)
-                    });
-                } catch (err) {
-                    console.warn("Undo sync error:", err);
-                }
-            }
+            persistDayRecord(dateKey, updatedRecord);
         });
 
         // Render All Daily UI Elements
@@ -1237,7 +1258,7 @@
             const notes = data.notes || {};
             const history = data.history || [];
 
-            // 1. Update Progress Bar
+            // 1. Update Progress Bar (0/7 core tasks)
             let completedCore = 0;
             CORE_TASKS.forEach(k => {
                 if (tasks[k]?.done) completedCore++;
@@ -1293,7 +1314,15 @@
                     btn.className = `task-toggle-btn shrink-0 ${heightClass} border-2 border-emerald-600 bg-emerald-600 text-white font-display font-bold flex items-center shadow-xs transition active:scale-95`;
                 }
             } else {
-                meta.textContent = taskKey.startsWith('blueDrop') ? 'Pending' : (taskKey.startsWith('stanny') ? 'Not marked yet' : 'Not done yet');
+                if (taskKey === 'whiteDrop1') {
+                    meta.textContent = 'Daily Dose • Not given yet';
+                } else if (taskKey.startsWith('blueDrop')) {
+                    meta.textContent = 'Pending';
+                } else if (taskKey.startsWith('stanny')) {
+                    meta.textContent = 'Not marked yet';
+                } else {
+                    meta.textContent = 'Not fed yet';
+                }
                 meta.className = "text-xs text-stone-400 font-medium truncate";
                 if (labelSpan) labelSpan.textContent = defaultText;
 
@@ -1451,7 +1480,6 @@
                 statsView.classList.remove('hidden');
                 statsBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-stone-900 text-white shadow-xs transition";
                 dailyBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition";
-                // Scroll smoothly to top of stats view and render immediately
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 loadStatistics();
             }
@@ -1491,20 +1519,20 @@
             return new Date(y, m - 1, d);
         }
 
-        // Deterministic realistic 14-day sample dataset for previewing visualizations
+        // Deterministic 14-day sample dataset for previewing visualizations
         function generateSampleDocsByDate() {
             const today = new Date();
             today.setHours(0, 0, 0, 0);
             const docs = {};
 
             const patterns = [
-                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate everything', p1: 'Husband', p2: 'Wife' },
-                { b: 1, d: 1, sb: 0, sd: 1, b1: 1, b2: 1, b3: 0, b4: 1, w: 1, nB: 'Refused', nD: 'Ate everything', p1: 'Wife', p2: 'Husband' },
-                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate half', nD: 'Ate everything', p1: 'Husband', p2: 'Husband' },
-                { b: 1, d: 1, sb: 1, sd: 0, b1: 1, b2: 1, b3: 0, b4: 0, w: 0, nB: 'Ate everything', nD: 'Picked at it', p1: 'Wife', p2: 'Wife' },
-                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 0, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate half', p1: 'Husband', p2: 'Wife' },
-                { b: 1, d: 1, sb: 0, sd: 1, b1: 1, b2: 1, b3: 0, b4: 1, w: 1, nB: 'Picked at it', nD: 'Ate everything', p1: 'Wife', p2: 'Husband' },
-                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate everything', p1: 'Husband', p2: 'Wife' }
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate everything' },
+                { b: 1, d: 1, sb: 0, sd: 1, b1: 1, b2: 1, b3: 0, b4: 1, w: 1, nB: 'Refused', nD: 'Ate everything' },
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate half', nD: 'Ate everything' },
+                { b: 1, d: 1, sb: 1, sd: 0, b1: 1, b2: 1, b3: 0, b4: 0, w: 0, nB: 'Ate everything', nD: 'Picked at it' },
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 0, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate half' },
+                { b: 1, d: 1, sb: 0, sd: 1, b1: 1, b2: 1, b3: 0, b4: 1, w: 1, nB: 'Picked at it', nD: 'Ate everything' },
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate everything' }
             ];
 
             for (let i = 0; i < 14; i++) {
@@ -1516,15 +1544,15 @@
                 docs[dk] = {
                     date: dk,
                     tasks: {
-                        breakfastFed: { done: Boolean(pat.b), by: pat.p1 },
-                        dinnerFed: { done: Boolean(pat.d), by: pat.p2 },
-                        stannyBreakfast: { done: Boolean(pat.sb), by: pat.p1 },
-                        stannyDinner: { done: Boolean(pat.sd), by: pat.p2 },
-                        blueDrop1: { done: Boolean(pat.b1), by: pat.p1 },
-                        blueDrop2: { done: Boolean(pat.b2), by: pat.p2 },
-                        blueDrop3: { done: Boolean(pat.b3), by: pat.p1 },
-                        blueDrop4: { done: Boolean(pat.b4), by: pat.p2 },
-                        whiteDrop1: { done: Boolean(pat.w), by: pat.p1 }
+                        breakfastFed: { done: Boolean(pat.b) },
+                        dinnerFed: { done: Boolean(pat.d) },
+                        stannyBreakfast: { done: Boolean(pat.sb) },
+                        stannyDinner: { done: Boolean(pat.sd) },
+                        blueDrop1: { done: Boolean(pat.b1) },
+                        blueDrop2: { done: Boolean(pat.b2) },
+                        blueDrop3: { done: Boolean(pat.b3) },
+                        blueDrop4: { done: Boolean(pat.b4) },
+                        whiteDrop1: { done: Boolean(pat.w) }
                     },
                     notes: {
                         stannyBreakfastNote: pat.nB,
@@ -1535,8 +1563,8 @@
             return docs;
         }
 
-        window.loadStatistics = async function() {
-            if (!currentUser || !activeHouseholdHash) return;
+        window.loadStatistics = function() {
+            if (!activeHouseholdHash) return;
 
             const refreshIcon = document.getElementById('stats-refresh-icon');
             if (refreshIcon) refreshIcon.classList.add('animate-spin');
@@ -1548,7 +1576,6 @@
                 if (isSamplePreviewMode) {
                     docsByDate = generateSampleDocsByDate();
                 } else {
-                    // Merge local cached docs first so any offline updates appear immediately
                     const localStore = getLocalDocsStore();
                     Object.keys(localStore).forEach(docId => {
                         if (docId.startsWith(prefix)) {
@@ -1559,52 +1586,28 @@
                         }
                     });
 
-                    // Overlay live Firestore records if cloud sync is enabled
-                    if (useCloudSync && db) {
-                        const careCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'dailyCare');
-                        const snapshot = await getDocs(careCollectionRef);
-                        snapshot.forEach(docSnap => {
-                            const data = docSnap.data();
-                            if (docSnap.id.startsWith(prefix) || data.householdHash === activeHouseholdHash) {
-                                const dateStr = data.date || docSnap.id.replace(prefix, '');
-                                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-                                    docsByDate[dateStr] = data;
-                                    saveLocalDoc(docSnap.id, data);
+                    // Also query Gun.js peers for any recent historical days
+                    if (householdNode) {
+                        householdNode.get('days').map().once((remoteRecord, dateKey) => {
+                            if (!remoteRecord || !remoteRecord.payload || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+                            try {
+                                const parsed = JSON.parse(remoteRecord.payload);
+                                const existing = docsByDate[dateKey];
+                                if (!existing || (parsed.updatedAt || 0) >= (existing.updatedAt || 0)) {
+                                    docsByDate[dateKey] = parsed;
+                                    saveLocalDoc(`${prefix}${dateKey}`, parsed);
+                                    if (activeTab === 'stats' && !isSamplePreviewMode) {
+                                        renderStatsForCurrentRange(docsByDate);
+                                    }
                                 }
-                            }
+                            } catch (_) {}
                         });
                     }
                 }
 
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-                const todayKey = getDateKey(today);
-
-                let targetDateKeys = [];
-                if (selectedStatsRange === 'all') {
-                    const existingKeys = Object.keys(docsByDate).filter(k => k <= todayKey).sort();
-                    if (existingKeys.length === 0) {
-                        targetDateKeys = [todayKey];
-                    } else {
-                        let cursor = parseDateKeyLocal(existingKeys[0]);
-                        while (cursor <= today) {
-                            targetDateKeys.push(getDateKey(cursor));
-                            cursor.setDate(cursor.getDate() + 1);
-                        }
-                    }
-                } else {
-                    const numDays = parseInt(selectedStatsRange, 10);
-                    for (let i = numDays - 1; i >= 0; i--) {
-                        const d = new Date(today);
-                        d.setDate(today.getDate() - i);
-                        targetDateKeys.push(getDateKey(d));
-                    }
-                }
-
-                computeAndRenderStats(targetDateKeys, docsByDate);
+                renderStatsForCurrentRange(docsByDate);
             } catch (err) {
                 console.error("Statistics calculation error:", err);
-                showToast("Could not refresh statistics", false);
             } finally {
                 if (refreshIcon) {
                     setTimeout(() => refreshIcon.classList.remove('animate-spin'), 300);
@@ -1612,7 +1615,35 @@
             }
         };
 
-        // Helper to set SVG Circular Ring offset (radius = 40 -> circumference = 251.33)
+        function renderStatsForCurrentRange(docsByDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayKey = getDateKey(today);
+
+            let targetDateKeys = [];
+            if (selectedStatsRange === 'all') {
+                const existingKeys = Object.keys(docsByDate).filter(k => k <= todayKey).sort();
+                if (existingKeys.length === 0) {
+                    targetDateKeys = [todayKey];
+                } else {
+                    let cursor = parseDateKeyLocal(existingKeys[0]);
+                    while (cursor <= today) {
+                        targetDateKeys.push(getDateKey(cursor));
+                        cursor.setDate(cursor.getDate() + 1);
+                    }
+                }
+            } else {
+                const numDays = parseInt(selectedStatsRange, 10);
+                for (let i = numDays - 1; i >= 0; i--) {
+                    const d = new Date(today);
+                    d.setDate(today.getDate() - i);
+                    targetDateKeys.push(getDateKey(d));
+                }
+            }
+
+            computeAndRenderStats(targetDateKeys, docsByDate);
+        }
+
         function setSvgRingProgress(circleId, percentage) {
             const circle = document.getElementById(circleId);
             if (!circle) return;
@@ -1701,6 +1732,12 @@
             document.getElementById('stat-stanny-pm-count').textContent = `${stannyDinnerCount}/${totalDays}`;
             document.getElementById('stat-stanny-pm-pct').textContent = `${stannyPmPct}%`;
             document.getElementById('bar-stanny-pm').style.width = `${stannyPmPct}%`;
+
+            document.getElementById('note-count-everything').textContent = noteCounts.everything;
+            document.getElementById('note-count-half').textContent = noteCounts.half;
+            document.getElementById('note-count-picked').textContent = noteCounts.picked;
+            document.getElementById('note-count-refused').textContent = noteCounts.refused;
+
             // 2. Benny's Droppies Adherence (4x/day Blue Droppies)
             const expectedBlue = totalDays * 4;
             const givenBlue = blue1Count + blue2Count + blue3Count + blue4Count;
@@ -1742,12 +1779,11 @@
             document.getElementById('stat-blue4-pct').textContent = `${b4Pct}%`;
             document.getElementById('bar-blue4').style.width = `${b4Pct}%`;
 
-            // Highlight most-missed blue drop slot
             const slots = [
-                { name: 'Morning #1', missed: totalDays - blue1Count, barEl: document.getElementById('bar-blue1'), labelEl: document.getElementById('label-slot-blue1') },
-                { name: 'Midday #2', missed: totalDays - blue2Count, barEl: document.getElementById('bar-blue2'), labelEl: document.getElementById('label-slot-blue2') },
-                { name: 'Afternoon #3', missed: totalDays - blue3Count, barEl: document.getElementById('bar-blue3'), labelEl: document.getElementById('label-slot-blue3') },
-                { name: 'Evening #4', missed: totalDays - blue4Count, barEl: document.getElementById('bar-blue4'), labelEl: document.getElementById('label-slot-blue4') }
+                { name: 'Dose 1 • Morning', missed: totalDays - blue1Count, barEl: document.getElementById('bar-blue1'), labelEl: document.getElementById('label-slot-blue1') },
+                { name: 'Dose 2 • Midday', missed: totalDays - blue2Count, barEl: document.getElementById('bar-blue2'), labelEl: document.getElementById('label-slot-blue2') },
+                { name: 'Dose 3 • Afternoon', missed: totalDays - blue3Count, barEl: document.getElementById('bar-blue3'), labelEl: document.getElementById('label-slot-blue3') },
+                { name: 'Dose 4 • Evening', missed: totalDays - blue4Count, barEl: document.getElementById('bar-blue4'), labelEl: document.getElementById('label-slot-blue4') }
             ];
             const maxMissed = Math.max(...slots.map(s => s.missed));
             slots.forEach(s => {
