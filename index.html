@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Benny & Stanny Care Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        warm: {
+                            50: '#FDFBF7',
+                            100: '#F7F2E8',
+                            200: '#EFE5D1',
+                            800: '#4A3F35',
+                            900: '#2E261F',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #2E261F;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        /* Smooth check bounce */
+        @keyframes popCheck {
+            0% { transform: scale(0.85); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popCheck 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CEC2;
+            border-radius: 9999px;
+        }
+        /* iOS safe area support for fixed bottom tab bar */
+        .pb-safe-nav {
+            padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+        }
+        /* Smooth SVG ring transition */
+        .svg-ring-progress {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-32 antialiased selection:bg-amber-200">
+
+    <!-- PRIVATE HOUSEHOLD CODE LOCK SCREEN -->
+    <div id="household-lock-screen" class="fixed inset-0 z-50 bg-warm-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xl">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20 mx-auto mb-4">
+                <i class="ph-fill ph-lock-key text-3xl"></i>
+            </div>
+            <h1 class="font-display font-extrabold text-xl text-center text-warm-900">Benny & Stanny Tracker</h1>
+            <p class="text-xs text-stone-500 text-center mt-1.5 mb-6 leading-relaxed">
+                Enter your shared Household Code so only you and your wife can view or update your dogs' daily logs.
+            </p>
+
+            <form id="household-unlock-form" class="space-y-4">
+                <div>
+                    <label for="household-code-input" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                        Private Household Code
+                    </label>
+                    <input
+                        type="text"
+                        id="household-code-input"
+                        placeholder="e.g. BENNY2026"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        required
+                        class="w-full px-4 py-3.5 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-amber-500 focus:outline-none font-display font-bold text-base tracking-wide text-stone-900 uppercase"
+                    />
+                    <p id="household-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
+                </div>
+
+                <button type="submit" id="household-unlock-btn" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-lock-open text-base"></i>
+                    <span>Unlock Household Logs</span>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-stone-100 text-center">
+                <p class="text-[11px] text-stone-400 leading-relaxed">
+                    Use the exact same code on both of your phones. Your code stays remembered on this device.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile / Name Setup & Household Modal -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-100 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="ph-fill ph-paw-print text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-lg text-stone-900">Who is checking in?</h2>
+                        <p class="text-xs text-stone-500">Your name stamps every task you log</p>
+                    </div>
+                </div>
+                <button id="close-profile-modal-btn" class="p-2 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition" aria-label="Close modal">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <button type="button" data-preset="Husband" class="preset-name-btn py-3 px-4 rounded-2xl border-2 border-stone-200 font-display font-semibold text-stone-700 hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-user text-amber-600"></i> Husband
+                </button>
+                <button type="button" data-preset="Wife" class="preset-name-btn py-3 px-4 rounded-2xl border-2 border-stone-200 font-display font-semibold text-stone-700 hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-user text-rose-500"></i> Wife
+                </button>
+            </div>
+
+            <div class="relative mb-4">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Or enter your name</label>
+                <input type="text" id="custom-name-input" placeholder="e.g., Alex or Sam" maxlength="20"
+                    class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-amber-500 focus:outline-none font-medium text-stone-800">
+            </div>
+
+            <button id="save-profile-btn" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-display font-bold shadow-md shadow-amber-500/20 transition">
+                Save & Continue
+            </button>
+
+            <!-- Household Security Footer inside Modal -->
+            <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Household Code</div>
+                    <div id="modal-household-code-display" class="text-xs font-display font-bold text-stone-700 truncate">••••••</div>
+                </div>
+                <button type="button" id="lock-household-btn" class="shrink-0 px-3 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-600 hover:text-rose-700 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-lock-simple"></i> Change / Lock
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Undo / Notification Toast -->
+    <div id="toast-banner" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 hidden w-[92%] max-w-md bg-stone-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-sm font-medium min-w-0">
+            <i class="ph-fill ph-check-circle text-emerald-400 text-lg shrink-0"></i>
+            <span id="toast-message" class="truncate">Task updated</span>
+        </div>
+        <button id="toast-undo-btn" class="shrink-0 px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-amber-300 font-display font-bold text-xs uppercase tracking-wider transition">
+            Undo
+        </button>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="max-w-lg mx-auto px-4 pt-4 sm:pt-6">
+
+        <!-- Top Header -->
+        <header class="flex items-center justify-between mb-4 gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-sm shadow-amber-500/20 shrink-0">
+                    <i class="ph-fill ph-dog text-2xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-warm-900 leading-tight truncate">Benny & Stanny</h1>
+                    <div class="flex items-center gap-1.5 text-xs text-stone-500">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                        <span id="sync-status-text" class="truncate">Live Household Sync</span>
+                        <span class="text-stone-300">•</span>
+                        <span id="header-code-pill" class="inline-flex items-center gap-0.5 font-semibold text-amber-800 truncate">
+                            <i class="ph-fill ph-lock-simple text-[10px]"></i>
+                            <span id="header-code-label">Private</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active User Pill Button -->
+            <button id="user-badge-btn" class="shrink-0 flex items-center gap-2 bg-white hover:bg-stone-50 border border-stone-200/90 px-3 py-2 rounded-2xl shadow-2xs transition">
+                <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center" id="user-avatar-initial">?</div>
+                <span id="user-display-name" class="text-xs sm:text-sm font-semibold text-stone-800 max-w-[84px] truncate">Set Name</span>
+                <i class="ph ph-caret-down text-xs text-stone-400"></i>
+            </button>
+        </header>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 1: DAILY TRACKER VIEW                                     -->
+        <!-- ============================================================== -->
+        <div id="view-daily">
+            <!-- Date Navigation Bar -->
+            <div class="bg-white rounded-2xl p-2 mb-4 border border-stone-200/70 shadow-2xs flex items-center justify-between">
+                <button id="prev-day-btn" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition" aria-label="Previous day">
+                    <i class="ph-bold ph-caret-left text-lg"></i>
+                </button>
+                
+                <div class="flex flex-col items-center">
+                    <div class="flex items-center gap-2">
+                        <span id="date-label-main" class="font-display font-bold text-base text-stone-900">Today</span>
+                        <button id="jump-today-btn" class="hidden text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                            Today
+                        </button>
+                    </div>
+                    <span id="date-label-sub" class="text-xs text-stone-500 font-medium">Loading date...</span>
+                </div>
+
+                <button id="next-day-btn" class="p-2.5 rounded-xl hover:bg-stone-100 text-stone-600 transition disabled:opacity-30 disabled:pointer-events-none" aria-label="Next day">
+                    <i class="ph-bold ph-caret-right text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Daily Summary Progress Pill -->
+            <div class="bg-warm-100/80 border border-warm-200/70 rounded-2xl px-4 py-2.5 mb-5 flex items-center justify-between">
+                <span class="text-xs font-semibold text-warm-800 flex items-center gap-1.5">
+                    <i class="ph-fill ph-sparkle text-amber-600"></i>
+                    Daily Care Progress
+                </span>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-24 h-2 bg-warm-200 rounded-full overflow-hidden">
+                        <div id="daily-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="daily-progress-text" class="text-xs font-display font-bold text-warm-900">0/7</span>
+                </div>
+            </div>
+
+            <!-- SECTION 1: MEALS & STANNY'S APPETITE -->
+            <section class="mb-6">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h2 class="font-display font-bold text-base text-warm-900 flex items-center gap-2">
+                        <i class="ph-fill ph-bowl-food text-amber-600 text-lg"></i>
+                        Meals & Stanny's Appetite
+                    </h2>
+                    <span class="text-xs font-medium text-stone-400">2x Daily</span>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- BREAKFAST CARD -->
+                    <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                    <i class="ph-fill ph-sun-horizon text-2xl"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-display font-bold text-base text-stone-900">Breakfast</h3>
+                                    <p id="meta-breakfastFed" class="text-xs text-stone-400 font-medium truncate">Not fed yet</p>
+                                </div>
+                            </div>
+                            <button id="btn-breakfastFed" onclick="toggleTask('breakfastFed', 'Breakfast')"
+                                class="task-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
+                                <i class="ph-bold ph-check text-lg"></i>
+                                <span>Fed</span>
+                            </button>
+                        </div>
+
+                        <!-- Stanny Breakfast Sub-row -->
+                        <div class="mt-3.5 pt-3 border-t border-stone-100">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold shrink-0">🐶</span>
+                                    <div class="min-w-0">
+                                        <span class="text-sm font-semibold text-stone-800 block leading-tight">Did Stanny eat?</span>
+                                        <span id="meta-stannyBreakfast" class="text-[11px] text-stone-400 block truncate">Not marked yet</span>
+                                    </div>
+                                </div>
+                                <button id="btn-stannyBreakfast" onclick="toggleTask('stannyBreakfast', 'Stanny ate Breakfast')"
+                                    class="task-toggle-btn shrink-0 h-10 px-3.5 rounded-xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                    <i class="ph-bold ph-check text-base"></i>
+                                    <span>Ate</span>
+                                </button>
+                            </div>
+
+                            <!-- Quick Appetite Chips for Stanny Breakfast -->
+                            <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="chips-stannyBreakfast">
+                                <button onclick="setStannyNote('stannyBreakfastNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
+                                <button onclick="setStannyNote('stannyBreakfastNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
+                                <button onclick="setStannyNote('stannyBreakfastNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
+                                <button onclick="setStannyNote('stannyBreakfastNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DINNER CARD -->
+                    <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                    <i class="ph-fill ph-moon-stars text-2xl"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-display font-bold text-base text-stone-900">Dinner</h3>
+                                    <p id="meta-dinnerFed" class="text-xs text-stone-400 font-medium truncate">Not fed yet</p>
+                                </div>
+                            </div>
+                            <button id="btn-dinnerFed" onclick="toggleTask('dinnerFed', 'Dinner')"
+                                class="task-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
+                                <i class="ph-bold ph-check text-lg"></i>
+                                <span>Fed</span>
+                            </button>
+                        </div>
+
+                        <!-- Stanny Dinner Sub-row -->
+                        <div class="mt-3.5 pt-3 border-t border-stone-100">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold shrink-0">🐶</span>
+                                    <div class="min-w-0">
+                                        <span class="text-sm font-semibold text-stone-800 block leading-tight">Did Stanny eat?</span>
+                                        <span id="meta-stannyDinner" class="text-[11px] text-stone-400 block truncate">Not marked yet</span>
+                                    </div>
+                                </div>
+                                <button id="btn-stannyDinner" onclick="toggleTask('stannyDinner', 'Stanny ate Dinner')"
+                                    class="task-toggle-btn shrink-0 h-10 px-3.5 rounded-xl border-2 border-stone-200 bg-stone-50 text-stone-600 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                    <i class="ph-bold ph-check text-base"></i>
+                                    <span>Ate</span>
+                                </button>
+                            </div>
+
+                            <!-- Quick Appetite Chips for Stanny Dinner -->
+                            <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="chips-stannyDinner">
+                                <button onclick="setStannyNote('stannyDinnerNote', 'Ate everything')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate everything</button>
+                                <button onclick="setStannyNote('stannyDinnerNote', 'Ate half')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Ate half</button>
+                                <button onclick="setStannyNote('stannyDinnerNote', 'Picked at it')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition">Picked at it</button>
+                                <button onclick="setStannyNote('stannyDinnerNote', 'Refused')" class="note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-rose-100 hover:text-rose-900 transition">Refused</button>
+                            </div>
+                        </div>
+                    </div>
+                <!-- BLUE DROPPIES (4x PER DAY) -->
+                <div class="bg-blue-50/70 rounded-3xl p-4 border border-blue-200/80 shadow-2xs mb-3.5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                                <i class="ph-fill ph-drop text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-base text-blue-950 leading-tight">Blue Droppies</h3>
+                                <p class="text-xs text-blue-700/80 font-medium">4 doses per day for Benny</p>
+                            </div>
+                        </div>
+                        <span id="blue-drops-badge" class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-display font-bold text-xs">
+                            0 of 4
+                        </span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <!-- Dose 1 -->
+                        <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 1 <span class="text-xs font-normal text-stone-400">(Morning)</span></div>
+                                <div id="meta-blueDrop1" class="text-xs text-stone-400 font-medium truncate">Pending</div>
+                            </div>
+                            <button id="btn-blueDrop1" onclick="toggleTask('blueDrop1', 'Benny Blue Droppy #1')"
+                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                <i class="ph-bold ph-check text-base"></i>
+                                <span>Give</span>
+                            </button>
+                        </div>
+
+                        <!-- Dose 2 -->
+                        <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 2 <span class="text-xs font-normal text-stone-400">(Midday)</span></div>
+                                <div id="meta-blueDrop2" class="text-xs text-stone-400 font-medium truncate">Pending</div>
+                            </div>
+                            <button id="btn-blueDrop2" onclick="toggleTask('blueDrop2', 'Benny Blue Droppy #2')"
+                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                <i class="ph-bold ph-check text-base"></i>
+                                <span>Give</span>
+                            </button>
+                        </div>
+
+                        <!-- Dose 3 -->
+                        <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 3 <span class="text-xs font-normal text-stone-400">(Afternoon)</span></div>
+                                <div id="meta-blueDrop3" class="text-xs text-stone-400 font-medium truncate">Pending</div>
+                            </div>
+                            <button id="btn-blueDrop3" onclick="toggleTask('blueDrop3', 'Benny Blue Droppy #3')"
+                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                <i class="ph-bold ph-check text-base"></i>
+                                <span>Give</span>
+                            </button>
+                        </div>
+
+                        <!-- Dose 4 -->
+                        <div class="bg-white rounded-2xl p-3 border border-blue-100 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-display font-bold text-sm text-stone-800">Dose 4 <span class="text-xs font-normal text-stone-400">(Evening)</span></div>
+                                <div id="meta-blueDrop4" class="text-xs text-stone-400 font-medium truncate">Pending</div>
+                            </div>
+                            <button id="btn-blueDrop4" onclick="toggleTask('blueDrop4', 'Benny Blue Droppy #4')"
+                                class="blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                                <i class="ph-bold ph-check text-base"></i>
+                                <span>Give</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WHITE DROPPY (1x PER DAY) -->
+                <div class="bg-white rounded-3xl p-4 border-2 border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                                <i class="ph-duotone ph-drop text-2xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-display font-bold text-base text-stone-900">White Droppy</h3>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">1x Daily</span>
+                                </div>
+                                <p id="meta-whiteDrop1" class="text-xs text-stone-400 font-medium truncate">Not given yet</p>
+                            </div>
+                        </div>
+
+                        <button id="btn-whiteDrop1" onclick="toggleTask('whiteDrop1', 'White Droppy')"
+                            class="white-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-slate-300 bg-slate-50 text-slate-700 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95">
+                            <i class="ph-bold ph-check text-lg"></i>
+                            <span>Given</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: TODAY'S ACTIVITY FEED -->
+            <section class="mb-4">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h2 class="font-display font-bold text-base text-warm-900 flex items-center gap-2">
+                        <i class="ph-fill ph-clock-counter-clockwise text-stone-600 text-lg"></i>
+                        Activity Log
+                    </h2>
+                    <span id="activity-count" class="text-xs font-medium text-stone-400">0 updates</span>
+                </div>
+
+                <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                    <div id="activity-list" class="space-y-3">
+                        <div class="text-center py-6 text-stone-400 text-sm">
+                            No care tasks logged for this day yet.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 2: STATISTICS & TRENDS VIEW (PURE SVG/CSS VISUALIZATIONS) -->
+        <!-- ============================================================== -->
+        <div id="view-stats" class="hidden space-y-4">
+            <!-- Timeframe Selector Pills -->
+            <div class="bg-white rounded-2xl p-1.5 border border-stone-200/80 shadow-2xs grid grid-cols-4 gap-1">
+                <button type="button" onclick="setStatsRange('7')" id="range-btn-7" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs bg-stone-900 text-white shadow-2xs transition">
+                    7 Days
+                </button>
+                <button type="button" onclick="setStatsRange('14')" id="range-btn-14" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
+                    14 Days
+                </button>
+                <button type="button" onclick="setStatsRange('30')" id="range-btn-30" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
+                    30 Days
+                </button>
+                <button type="button" onclick="setStatsRange('all')" id="range-btn-all" class="stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition">
+                    All Logged
+                </button>
+            </div>
+
+            <!-- Stats Header & Sample Preview Helper -->
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="min-w-0">
+                    <h2 class="font-display font-extrabold text-lg text-warm-900 leading-tight">Care Trends & Adherence</h2>
+                    <p id="stats-period-subtitle" class="text-xs text-stone-500 font-medium truncate">Loading timeframe...</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="toggle-demo-stats-btn" onclick="toggleSampleStatsPreview()" class="px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition">
+                        Preview Sample
+                    </button>
+                    <button type="button" onclick="loadStatistics()" class="p-2 rounded-xl bg-white border border-stone-200/80 text-stone-600 hover:bg-stone-50 transition" title="Refresh statistics">
+                        <i id="stats-refresh-icon" class="ph-bold ph-arrows-clockwise text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sample Preview Active Banner -->
+            <div id="sample-stats-banner" class="hidden bg-amber-50 border border-amber-300/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs text-amber-950 font-medium">
+                    <i class="ph-fill ph-sparkle text-amber-600 text-base shrink-0"></i>
+                    <span>Showing 14-day sample preview data.</span>
+                </div>
+                <button type="button" onclick="toggleSampleStatsPreview()" class="shrink-0 text-[11px] font-display font-bold uppercase tracking-wider text-amber-800 underline">
+                    Exit Preview
+                </button>
+            </div>
+
+            <!-- SECTION 1: EATING CONSISTENCY & STANNY'S APPETITE (SVG RINGS + BARS) -->
+            <section class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/80 shadow-2xs">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-bowl-food text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-stone-900 leading-tight">Eating Consistency</h3>
+                        <p class="text-xs text-stone-500">Overall meals served & Stanny's appetite</p>
+                    </div>
+                </div>
+
+                <!-- Dual SVG Circular Progress Rings (Explicit Dimensions) -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <!-- Ring 1: Overall Meals Fed -->
+                    <div class="bg-stone-50/90 rounded-2xl p-3 border border-stone-200/70 flex flex-col items-center text-center">
+                        <div class="relative w-24 h-24 flex items-center justify-center mb-2">
+                            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#E7E5E4" stroke-width="10"></circle>
+                                <circle id="ring-meals-circle" class="svg-ring-progress" cx="50" cy="50" r="40" fill="none" stroke="#10B981" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="stat-meals-pct" class="font-display font-extrabold text-lg text-stone-900 leading-none">0%</span>
+                                <span class="text-[10px] font-semibold text-stone-400 mt-0.5">Meals Fed</span>
+                            </div>
+                        </div>
+                        <div id="stat-meals-count" class="text-xs font-bold text-stone-800">0 / 0 meals</div>
+                        <div id="stat-meals-split" class="text-[11px] text-stone-500 mt-0.5">AM: 0 • PM: 0</div>
+                    </div>
+
+                    <!-- Ring 2: Did Stanny Eat? -->
+                    <div class="bg-warm-50 rounded-2xl p-3 border border-amber-200/80 flex flex-col items-center text-center">
+                        <div class="relative w-24 h-24 flex items-center justify-center mb-2">
+                            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#FDE68A" stroke-width="10"></circle>
+                                <circle id="ring-stanny-circle" class="svg-ring-progress" cx="50" cy="50" r="40" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="stat-stanny-pct" class="font-display font-extrabold text-lg text-amber-950 leading-none">0%</span>
+                                <span class="text-[10px] font-semibold text-amber-700 mt-0.5">Stanny Ate</span>
+                            </div>
+                        </div>
+                        <div id="stat-stanny-summary" class="text-xs font-bold text-amber-950">0 / 0 meals</div>
+                        <div class="text-[11px] text-amber-800/80 mt-0.5">🐶 Appetite Rate</div>
+                    </div>
+                </div>
+
+                <!-- Stanny Breakfast vs Dinner Comparison Bars -->
+                <div class="bg-stone-50/70 rounded-2xl p-3.5 border border-stone-200/60 mb-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2.5">Stanny: Breakfast vs. Dinner</div>
+                    
+                    <div class="space-y-3">
+                        <!-- Stanny Breakfast -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="font-semibold text-stone-700">🌅 Breakfast Appetite</span>
+                                <span class="font-display font-bold text-stone-900">
+                                    <span id="stat-stanny-am-count">0/0</span> (<span id="stat-stanny-am-pct">0%</span>)
+                                </span>
+                            </div>
+                            <div class="w-full h-2.5 bg-stone-200/80 rounded-full overflow-hidden">
+                                <div id="bar-stanny-am" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Stanny Dinner -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="font-semibold text-stone-700">🌙 Dinner Appetite</span>
+                                <span class="font-display font-bold text-stone-900">
+                                    <span id="stat-stanny-pm-count">0/0</span> (<span id="stat-stanny-pm-pct">0%</span>)
+                                </span>
+                            </div>
+                            <div class="w-full h-2.5 bg-stone-200/80 rounded-full overflow-hidden">
+                                <div id="bar-stanny-pm" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appetite Note Breakdown -->
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">Stanny's Appetite Tags</div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="flex items-center justify-between bg-emerald-50 text-emerald-900 px-3 py-2 rounded-xl border border-emerald-200/70">
+                            <span class="font-medium truncate">Ate everything</span>
+                            <span id="note-count-everything" class="font-display font-extrabold ml-1">0</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-amber-50 text-amber-900 px-3 py-2 rounded-xl border border-amber-200/70">
+                            <span class="font-medium truncate">Ate half</span>
+                            <span id="note-count-half" class="font-display font-extrabold ml-1">0</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-orange-50 text-orange-900 px-3 py-2 rounded-xl border border-orange-200/70">
+                            <span class="font-medium truncate">Picked at it</span>
+                            <span id="note-count-picked" class="font-display font-extrabold ml-1">0</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-rose-50 text-rose-900 px-3 py-2 rounded-xl border border-rose-200/70">
+                            <span class="font-medium truncate">Refused</span>
+                            <span id="note-count-refused" class="font-display font-extrabold ml-1">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+                <!-- Blue Droppies (4x/day) -->
+                <div class="bg-blue-50/75 rounded-2xl p-3.5 border border-blue-200/80 mb-3.5">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-950">Blue Droppies (4x / Day)</span>
+                        <span id="stat-blue-pct" class="font-display font-extrabold text-base text-blue-700">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-blue-200/80 rounded-full overflow-hidden mb-2">
+                        <div id="stat-blue-bar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs mb-3">
+                        <span id="stat-blue-given" class="font-semibold text-blue-950">0 / 0 doses given</span>
+                        <span id="stat-blue-missed" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">0 missed</span>
+                    </div>
+
+                    <!-- Per-Slot Bar Comparison -->
+                    <div class="space-y-2.5 bg-white/90 rounded-xl p-3 border border-blue-100">
+                        <!-- Morning #1 -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span id="label-slot-blue1" class="font-semibold text-stone-700">Morning #1</span>
+                                <span class="font-display font-bold text-blue-900">
+                                    <span id="stat-blue1-count">0/0</span> (<span id="stat-blue1-pct">0%</span>)
+                                </span>
+                            </div>
+                            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                                <div id="bar-blue1" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Midday #2 -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span id="label-slot-blue2" class="font-semibold text-stone-700">Midday #2</span>
+                                <span class="font-display font-bold text-blue-900">
+                                    <span id="stat-blue2-count">0/0</span> (<span id="stat-blue2-pct">0%</span>)
+                                </span>
+                            </div>
+                            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                                <div id="bar-blue2" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Afternoon #3 -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span id="label-slot-blue3" class="font-semibold text-stone-700">Afternoon #3</span>
+                                <span class="font-display font-bold text-blue-900">
+                                    <span id="stat-blue3-count">0/0</span> (<span id="stat-blue3-pct">0%</span>)
+                                </span>
+                            </div>
+                            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                                <div id="bar-blue3" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Evening #4 -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span id="label-slot-blue4" class="font-semibold text-stone-700">Evening #4</span>
+                                <span class="font-display font-bold text-blue-900">
+                                    <span id="stat-blue4-count">0/0</span> (<span id="stat-blue4-pct">0%</span>)
+                                </span>
+                            </div>
+                            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                                <div id="bar-blue4" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="stat-blue-insight" class="mt-2.5 text-xs font-medium text-blue-950 bg-white/90 px-3 py-2 rounded-xl border border-blue-100 flex items-center gap-2">
+                        <i class="ph-fill ph-info text-blue-600 shrink-0 text-sm"></i>
+                        <span id="stat-blue-insight-text">Checking Blue Droppy slots...</span>
+                    </div>
+                </div>
+
+                <!-- White Droppy (1x/day) -->
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/90">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700">White Droppy (1x / Day)</span>
+                        <span id="stat-white-pct" class="font-display font-extrabold text-base text-slate-800">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-2">
+                        <div id="stat-white-bar" class="h-full bg-slate-800 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="stat-white-given" class="font-semibold text-slate-800">0 / 0 days given</span>
+                        <span id="stat-white-missed" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">0 missed</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: DAILY CONSISTENCY GRID -->
+            <section class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/80 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-stone-900">Daily Consistency Log</h3>
+                        <p class="text-xs text-stone-500">Tap any day to open its checklist</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Full</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Part</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Miss</span>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Container -->
+                <div class="overflow-x-auto -mx-1 px-1">
+                    <div class="min-w-[300px]">
+                        <!-- Column Headers -->
+                        <div class="grid grid-cols-12 gap-1 text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2 pb-2 border-b border-stone-100">
+                            <div class="col-span-4">Date</div>
+                            <div class="col-span-2 text-center">Meals</div>
+                            <div class="col-span-2 text-center">Stanny</div>
+                            <div class="col-span-2 text-center">Blue</div>
+                            <div class="col-span-2 text-center">White</div>
+                        </div>
+
+                        <!-- Rows populated via JS -->
+                        <div id="stats-daily-grid" class="divide-y divide-stone-100 max-h-72 overflow-y-auto">
+                            <div class="py-6 text-center text-xs text-stone-400">Loading daily history...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- Fixed Bottom Tab Navigation Bar with Safe-Area Padding -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200/90 px-4 pt-2 pb-safe-nav shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+        <div class="max-w-lg mx-auto grid grid-cols-2 gap-2">
+            <button type="button" id="nav-tab-daily" onclick="switchTab('daily')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-amber-500 text-white shadow-xs transition">
+                <i class="ph-fill ph-check-square-offset text-lg"></i>
+                <span>Daily Tracker</span>
+            </button>
+            <button type="button" id="nav-tab-stats" onclick="switchTab('stats')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition">
+                <i class="ph-fill ph-chart-bar text-lg"></i>
+                <span>Statistics</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Firebase & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, updateDoc, arrayUnion, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Initialization with Graceful Offline/Local Fallback
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'benny-stanny-tracker';
+        const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let useCloudSync = false;
+
+        if (hasFirebaseConfig) {
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                useCloudSync = true;
+            } catch (e) {
+                console.warn("Firebase config unavailable, running in local device sync mode.", e);
+                useCloudSync = false;
+            }
+        }
+
+        // Local Storage Keys
+        const STORAGE_CODE_KEY = `benny_stanny_household_code_${appId}`;
+        const STORAGE_NAME_KEY = `benny_stanny_user_name_${appId}`;
+        const STORAGE_LOCAL_DOCS_KEY = `benny_stanny_local_docs_${appId}`;
+
+        // App State
+        let currentUser = null;
+        let unsubscribeDateListener = null;
+        let selectedDate = new Date();
+        let currentDayData = {};
+        let userProfileName = "";
+        let activeHouseholdCode = "";
+        let activeHouseholdHash = "";
+        let activeTab = "daily";
+        let selectedStatsRange = "7";
+        let isSamplePreviewMode = false;
+        let lastUndoAction = null;
+        let toastTimeout = null;
+
+        // Task Definitions
+        const CORE_TASKS = ['breakfastFed', 'dinnerFed', 'blueDrop1', 'blueDrop2', 'blueDrop3', 'blueDrop4', 'whiteDrop1'];
+
+        // Normalize Household Code (case-insensitive & whitespace-trimmed)
+        function normalizeCode(raw) {
+            return String(raw || '').trim().replace(/\s+/g, '').toUpperCase();
+        }
+
+        // SHA-256 Hash Helper
+        async function hashHouseholdCode(normalizedCode) {
+            if (window.crypto && window.crypto.subtle) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(`benny-stanny-v1:${normalizedCode}`);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+            }
+            // Fallback deterministic hash if subtle crypto unavailable
+            let h = 2166136261;
+            for (let i = 0; i < normalizedCode.length; i++) {
+                h ^= normalizedCode.charCodeAt(i);
+                h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+            }
+            return `hh_${(h >>> 0).toString(16)}`;
+        }
+
+        // Local Fallback Store Helpers (so app works seamlessly even when not hosted with Firebase)
+        function getLocalDocsStore() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_LOCAL_DOCS_KEY) || '{}');
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveLocalDoc(docId, data) {
+            const store = getLocalDocsStore();
+            store[docId] = data;
+            try {
+                localStorage.setItem(STORAGE_LOCAL_DOCS_KEY, JSON.stringify(store));
+            } catch (_) {}
+        }
+
+        // Initialize Authentication & Household Gate
+        async function initApp() {
+            if (useCloudSync && auth) {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (err) {
+                    console.warn("Cloud auth fallback to local mode:", err);
+                    useCloudSync = false;
+                }
+            }
+
+            if (useCloudSync && auth) {
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    updateSyncIndicator(true);
+                    await checkSavedHouseholdCode();
+                });
+            } else {
+                currentUser = { uid: 'local-device-user' };
+                updateSyncIndicator(false);
+                await checkSavedHouseholdCode();
+            }
+        }
+
+        function updateSyncIndicator(isCloud) {
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-status-text');
+            if (isCloud) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0";
+                text.textContent = "Live Cloud Sync";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
+                text.textContent = "Device Sync Ready";
+            }
+        }
+
+        async function checkSavedHouseholdCode() {
+            const savedCode = localStorage.getItem(STORAGE_CODE_KEY);
+            if (savedCode && normalizeCode(savedCode).length >= 3) {
+                await unlockHousehold(savedCode, true);
+            } else {
+                document.getElementById('household-lock-screen').classList.remove('hidden');
+            }
+        }
+
+        // Unlock Household Namespace
+        async function unlockHousehold(rawCode, isAutoLogin = false) {
+            const normalized = normalizeCode(rawCode);
+            const errorEl = document.getElementById('household-error-msg');
+            if (normalized.length < 3) {
+                errorEl.textContent = "Please enter a code with at least 3 characters.";
+                errorEl.classList.remove('hidden');
+                return false;
+            }
+            errorEl.classList.add('hidden');
+
+            activeHouseholdCode = normalized;
+            activeHouseholdHash = await hashHouseholdCode(normalized);
+            localStorage.setItem(STORAGE_CODE_KEY, normalized);
+
+            // Update UI badges
+            document.getElementById('header-code-label').textContent = normalized;
+            document.getElementById('modal-household-code-display').textContent = normalized;
+            document.getElementById('household-lock-screen').classList.add('hidden');
+
+            // Load user profile name and subscribe to active date
+            loadUserProfile();
+            updateDateHeader();
+            subscribeToDate(selectedDate);
+
+            if (activeTab === 'stats') {
+                loadStatistics();
+            }
+
+            if (!isAutoLogin) {
+                showToast(`Unlocked household "${normalized}"`, false);
+            }
+            return true;
+        }
+
+        // Household Unlock Form Handler
+        document.getElementById('household-unlock-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const inputVal = document.getElementById('household-code-input').value;
+            await unlockHousehold(inputVal, false);
+        });
+
+        // Lock / Change Code Handler
+        document.getElementById('lock-household-btn').addEventListener('click', () => {
+            if (unsubscribeDateListener) {
+                unsubscribeDateListener();
+                unsubscribeDateListener = null;
+            }
+            localStorage.removeItem(STORAGE_CODE_KEY);
+            activeHouseholdCode = "";
+            activeHouseholdHash = "";
+            currentDayData = {};
+            document.getElementById('profile-modal').classList.add('hidden');
+            document.getElementById('household-code-input').value = "";
+            document.getElementById('household-lock-screen').classList.remove('hidden');
+        });
+
+        // Load User Profile Name
+        function loadUserProfile() {
+            const savedName = localStorage.getItem(STORAGE_NAME_KEY);
+            if (savedName) {
+                userProfileName = savedName;
+                updateUserBadge();
+            } else {
+                document.getElementById('profile-modal').classList.remove('hidden');
+            }
+        }
+
+        function saveUserProfile(name) {
+            const cleanName = name.trim().slice(0, 20);
+            if (!cleanName) return;
+            userProfileName = cleanName;
+            localStorage.setItem(STORAGE_NAME_KEY, cleanName);
+            updateUserBadge();
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function updateUserBadge() {
+            const displayEl = document.getElementById('user-display-name');
+            const initialEl = document.getElementById('user-avatar-initial');
+            if (userProfileName) {
+                displayEl.textContent = userProfileName;
+                initialEl.textContent = userProfileName.charAt(0).toUpperCase();
+            } else {
+                displayEl.textContent = "Set Name";
+                initialEl.textContent = "?";
+            }
+        }
+
+        // Date Formatting Helpers
+        function getDateKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function isToday(dateObj) {
+            const today = new Date();
+            return getDateKey(dateObj) === getDateKey(today);
+        }
+
+        function isYesterday(dateObj) {
+            const yest = new Date();
+            yest.setDate(yest.getDate() - 1);
+            return getDateKey(dateObj) === getDateKey(yest);
+        }
+
+        function formatTimeNow() {
+            return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        }
+
+        function updateDateHeader() {
+            const mainLabel = document.getElementById('date-label-main');
+            const subLabel = document.getElementById('date-label-sub');
+            const jumpBtn = document.getElementById('jump-today-btn');
+            const nextBtn = document.getElementById('next-day-btn');
+
+            const fullDateStr = selectedDate.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+
+            if (isToday(selectedDate)) {
+                mainLabel.textContent = "Today";
+                jumpBtn.classList.add('hidden');
+                nextBtn.disabled = true;
+            } else if (isYesterday(selectedDate)) {
+                mainLabel.textContent = "Yesterday";
+                jumpBtn.classList.remove('hidden');
+                nextBtn.disabled = false;
+            } else {
+                mainLabel.textContent = selectedDate.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+                jumpBtn.classList.remove('hidden');
+                nextBtn.disabled = false;
+            }
+            subLabel.textContent = fullDateStr;
+        }
+
+        // Subscribe to Selected Date Document (Cloud + Local Mirror)
+        function subscribeToDate(dateObj) {
+            if (!currentUser || !activeHouseholdHash) return;
+            if (unsubscribeDateListener) {
+                unsubscribeDateListener();
+                unsubscribeDateListener = null;
+            }
+
+            const dateKey = getDateKey(dateObj);
+            const docId = `${activeHouseholdHash}_${dateKey}`;
+
+            // Immediately render local cached copy if present
+            const localStore = getLocalDocsStore();
+            if (localStore[docId]) {
+                currentDayData = localStore[docId];
+                renderDayUI(currentDayData);
+            } else {
+                currentDayData = { date: dateKey, householdHash: activeHouseholdHash, tasks: {}, notes: {}, history: [] };
+                renderDayUI(currentDayData);
+            }
+
+            if (useCloudSync && db) {
+                const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
+                unsubscribeDateListener = onSnapshot(
+                    dayDocRef,
+                    (snapshot) => {
+                        if (snapshot.exists()) {
+                            currentDayData = snapshot.data();
+                            saveLocalDoc(docId, currentDayData);
+                        } else {
+                            currentDayData = { date: dateKey, householdHash: activeHouseholdHash, tasks: {}, notes: {}, history: [] };
+                        }
+                        renderDayUI(currentDayData);
+                    },
+                    (error) => {
+                        console.warn("Firestore snapshot listener fallback:", error);
+                    }
+                );
+            }
+        }
+
+        // Toggle Task Completion
+        window.toggleTask = async function(taskKey, taskLabel) {
+            if (!currentUser || !activeHouseholdHash) return;
+            if (!userProfileName) {
+                document.getElementById('profile-modal').classList.remove('hidden');
+                return;
+            }
+
+            const dateKey = getDateKey(selectedDate);
+            const docId = `${activeHouseholdHash}_${dateKey}`;
+
+            const existingTasks = currentDayData.tasks || {};
+            const prevTaskState = existingTasks[taskKey] || { done: false };
+            const isNowDone = !prevTaskState.done;
+            const timeStr = formatTimeNow();
+
+            const newTaskState = isNowDone
+                ? { done: true, by: userProfileName, time: timeStr }
+                : { done: false, by: null, time: null };
+
+            const historyEntry = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                action: isNowDone ? `Checked off ${taskLabel}` : `Unchecked ${taskLabel}`,
+                by: userProfileName,
+                time: timeStr,
+                undone: !isNowDone
+            };
+
+            // Optimistic UI & Local Mirror Update
+            const updatedTasks = { ...existingTasks, [taskKey]: newTaskState };
+            const updatedHistory = [...(currentDayData.history || []), historyEntry];
+            currentDayData = {
+                ...currentDayData,
+                date: dateKey,
+                householdHash: activeHouseholdHash,
+                tasks: updatedTasks,
+                history: updatedHistory
+            };
+            saveLocalDoc(docId, currentDayData);
+            renderDayUI(currentDayData);
+
+            lastUndoAction = {
+                docId,
+                dateKey,
+                taskKey,
+                prevTaskState,
+                taskLabel
+            };
+            showToast(isNowDone ? `${taskLabel} marked by ${userProfileName}` : `${taskLabel} unchecked`, true);
+
+            if (useCloudSync && db) {
+                try {
+                    const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
+                    await setDoc(dayDocRef, {
+                        date: dateKey,
+                        householdHash: activeHouseholdHash,
+                        tasks: {
+                            [taskKey]: newTaskState
+                        },
+                        history: arrayUnion(historyEntry)
+                    }, { merge: true });
+                } catch (err) {
+                    console.warn("Cloud write queued locally:", err);
+                }
+            }
+        };
+
+        // Set Stanny Appetite Note
+        window.setStannyNote = async function(noteKey, noteText) {
+            if (!currentUser || !activeHouseholdHash) return;
+            if (!userProfileName) {
+                document.getElementById('profile-modal').classList.remove('hidden');
+                return;
+            }
+
+            const dateKey = getDateKey(selectedDate);
+            const docId = `${activeHouseholdHash}_${dateKey}`;
+            const currentNote = (currentDayData.notes || {})[noteKey];
+            const newValue = currentNote === noteText ? null : noteText;
+            const timeStr = formatTimeNow();
+
+            const mealLabel = noteKey === 'stannyBreakfastNote' ? 'Breakfast' : 'Dinner';
+            const historyEntry = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                action: newValue ? `Stanny (${mealLabel}): "${newValue}"` : `Cleared Stanny ${mealLabel} note`,
+                by: userProfileName,
+                time: timeStr,
+                undone: !newValue
+            };
+
+            const updatedNotes = { ...(currentDayData.notes || {}), [noteKey]: newValue };
+            const updatedHistory = [...(currentDayData.history || []), historyEntry];
+            currentDayData = {
+                ...currentDayData,
+                date: dateKey,
+                householdHash: activeHouseholdHash,
+                notes: updatedNotes,
+                history: updatedHistory
+            };
+            saveLocalDoc(docId, currentDayData);
+            renderDayUI(currentDayData);
+
+            if (useCloudSync && db) {
+                try {
+                    const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
+                    await setDoc(dayDocRef, {
+                        date: dateKey,
+                        householdHash: activeHouseholdHash,
+                        notes: {
+                            [noteKey]: newValue
+                        },
+                        history: arrayUnion(historyEntry)
+                    }, { merge: true });
+                } catch (err) {
+                    console.warn("Cloud note write queued locally:", err);
+                }
+            }
+        };
+
+        // Undo Handler
+        document.getElementById('toast-undo-btn').addEventListener('click', async () => {
+            if (!lastUndoAction || !currentUser) return;
+            const { docId, dateKey, taskKey, prevTaskState, taskLabel } = lastUndoAction;
+            lastUndoAction = null;
+            hideToast();
+
+            const timeStr = formatTimeNow();
+            const historyEntry = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                action: `Undid ${taskLabel}`,
+                by: userProfileName || 'Partner',
+                time: timeStr,
+                undone: true
+            };
+
+            const updatedTasks = { ...(currentDayData.tasks || {}), [taskKey]: prevTaskState };
+            const updatedHistory = [...(currentDayData.history || []), historyEntry];
+            currentDayData = {
+                ...currentDayData,
+                date: dateKey,
+                householdHash: activeHouseholdHash,
+                tasks: updatedTasks,
+                history: updatedHistory
+            };
+            saveLocalDoc(docId, currentDayData);
+            renderDayUI(currentDayData);
+
+            if (useCloudSync && db) {
+                try {
+                    const dayDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'dailyCare', docId);
+                    await updateDoc(dayDocRef, {
+                        [`tasks.${taskKey}`]: prevTaskState,
+                        history: arrayUnion(historyEntry)
+                    });
+                } catch (err) {
+                    console.warn("Undo sync error:", err);
+                }
+            }
+        });
+
+        // Render All Daily UI Elements
+        function renderDayUI(data) {
+            const tasks = data.tasks || {};
+            const notes = data.notes || {};
+            const history = data.history || [];
+
+            // 1. Update Progress Bar
+            let completedCore = 0;
+            CORE_TASKS.forEach(k => {
+                if (tasks[k]?.done) completedCore++;
+            });
+            const pct = Math.round((completedCore / CORE_TASKS.length) * 100);
+            document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+            document.getElementById('daily-progress-text').textContent = `${completedCore}/${CORE_TASKS.length}`;
+
+            // 2. Render Meals & Stanny
+            renderTaskButton('breakfastFed', tasks.breakfastFed, 'Fed', 'Done', 'emerald');
+            renderTaskButton('stannyBreakfast', tasks.stannyBreakfast, 'Ate', 'Ate!', 'emerald');
+            renderTaskButton('dinnerFed', tasks.dinnerFed, 'Fed', 'Done', 'emerald');
+            renderTaskButton('stannyDinner', tasks.stannyDinner, 'Ate', 'Ate!', 'emerald');
+
+            // Render Appetite Note Chips
+            renderNoteChips('chips-stannyBreakfast', notes.stannyBreakfastNote);
+            renderNoteChips('chips-stannyDinner', notes.stannyDinnerNote);
+
+            // 3. Render Benny's Blue Droppies (4x per day)
+            let blueCount = 0;
+            ['blueDrop1', 'blueDrop2', 'blueDrop3', 'blueDrop4'].forEach(k => {
+                if (tasks[k]?.done) blueCount++;
+                renderTaskButton(k, tasks[k], 'Give', 'Given', 'blue');
+            });
+            document.getElementById('blue-drops-badge').textContent = `${blueCount} of 4`;
+
+            // 4. Render White Droppy
+            renderTaskButton('whiteDrop1', tasks.whiteDrop1, 'Given', 'Done', 'slate');
+
+            // 5. Render Activity Log
+            renderActivityLog(history);
+        }
+
+        function renderTaskButton(taskKey, taskObj, defaultText, doneText, theme) {
+            const btn = document.getElementById(`btn-${taskKey}`);
+            const meta = document.getElementById(`meta-${taskKey}`);
+            if (!btn || !meta) return;
+
+            const isDone = Boolean(taskObj?.done);
+            const labelSpan = btn.querySelector('span');
+
+            if (isDone) {
+                meta.textContent = `Done by ${taskObj.by} • ${taskObj.time}`;
+                meta.className = "text-xs font-semibold text-emerald-700 truncate";
+                if (labelSpan) labelSpan.textContent = doneText;
+
+                if (theme === 'blue') {
+                    btn.className = "blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-display font-bold text-xs flex items-center gap-1.5 shadow-xs transition active:scale-95";
+                } else if (theme === 'slate') {
+                    btn.className = "white-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-slate-800 bg-slate-800 text-white font-display font-bold text-sm flex items-center gap-2 shadow-xs transition active:scale-95";
+                } else {
+                    const heightClass = taskKey.startsWith('stanny') ? 'h-10 px-3.5 rounded-xl text-xs gap-1.5' : 'h-12 px-4 rounded-2xl text-sm gap-2';
+                    btn.className = `task-toggle-btn shrink-0 ${heightClass} border-2 border-emerald-600 bg-emerald-600 text-white font-display font-bold flex items-center shadow-xs transition active:scale-95`;
+                }
+            } else {
+                meta.textContent = taskKey.startsWith('blueDrop') ? 'Pending' : (taskKey.startsWith('stanny') ? 'Not marked yet' : 'Not done yet');
+                meta.className = "text-xs text-stone-400 font-medium truncate";
+                if (labelSpan) labelSpan.textContent = defaultText;
+
+                if (theme === 'blue') {
+                    btn.className = "blue-toggle-btn shrink-0 h-10 px-4 rounded-xl border-2 border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-100/70 font-display font-bold text-xs flex items-center gap-1.5 transition active:scale-95";
+                } else if (theme === 'slate') {
+                    btn.className = "white-toggle-btn shrink-0 h-12 px-4 rounded-2xl border-2 border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 font-display font-bold text-sm flex items-center gap-2 transition active:scale-95";
+                } else {
+                    const heightClass = taskKey.startsWith('stanny') ? 'h-10 px-3.5 rounded-xl text-xs gap-1.5' : 'h-12 px-4 rounded-2xl text-sm gap-2';
+                    btn.className = `task-toggle-btn shrink-0 ${heightClass} border-2 border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100 font-display font-bold flex items-center transition active:scale-95`;
+                }
+            }
+        }
+
+        function renderNoteChips(containerId, activeNote) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach(btn => {
+                const chipLabel = btn.textContent.trim();
+                if (activeNote && chipLabel === activeNote) {
+                    if (chipLabel === 'Refused') {
+                        btn.className = "note-chip text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-600 text-white shadow-2xs transition";
+                    } else {
+                        btn.className = "note-chip text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-2xs transition";
+                    }
+                } else {
+                    btn.className = "note-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hover:bg-amber-100 hover:text-amber-900 transition";
+                }
+            });
+        }
+
+        function renderActivityLog(history) {
+            const listEl = document.getElementById('activity-list');
+            const countEl = document.getElementById('activity-count');
+            countEl.textContent = `${history.length} ${history.length === 1 ? 'update' : 'updates'}`;
+
+            if (!history || history.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-stone-400 text-sm">No care tasks logged for this day yet.</div>`;
+                return;
+            }
+
+            const sorted = [...history].reverse();
+            listEl.innerHTML = sorted.map(item => `
+                <div class="flex items-start justify-between gap-3 text-sm pb-2.5 border-b border-stone-100 last:border-none last:pb-0">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.undone ? 'bg-stone-300' : 'bg-emerald-500'}"></span>
+                        <div class="min-w-0">
+                            <span class="font-medium ${item.undone ? 'text-stone-400 line-through' : 'text-stone-800'} break-words">${escapeHtml(item.action)}</span>
+                            <span class="block text-xs text-stone-400">by <strong class="font-semibold text-stone-600">${escapeHtml(item.by)}</strong></span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-medium text-stone-400 shrink-0">${escapeHtml(item.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Toast Notification Helpers
+        function showToast(msg, showUndo = true) {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            const undoBtn = document.getElementById('toast-undo-btn');
+
+            msgEl.textContent = msg;
+            if (showUndo) {
+                undoBtn.classList.remove('hidden');
+            } else {
+                undoBtn.classList.add('hidden');
+            }
+            banner.classList.remove('hidden');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 4000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        // Date Navigation Controls
+        document.getElementById('prev-day-btn').addEventListener('click', () => {
+            selectedDate.setDate(selectedDate.getDate() - 1);
+            updateDateHeader();
+            subscribeToDate(selectedDate);
+        });
+
+        document.getElementById('next-day-btn').addEventListener('click', () => {
+            if (isToday(selectedDate)) return;
+            selectedDate.setDate(selectedDate.getDate() + 1);
+            updateDateHeader();
+            subscribeToDate(selectedDate);
+        });
+
+        document.getElementById('jump-today-btn').addEventListener('click', () => {
+            selectedDate = new Date();
+            updateDateHeader();
+            subscribeToDate(selectedDate);
+        });
+
+        // Profile Modal Controls
+        document.getElementById('user-badge-btn').addEventListener('click', () => {
+            document.getElementById('custom-name-input').value = userProfileName;
+            document.getElementById('modal-household-code-display').textContent = activeHouseholdCode || '••••••';
+            document.getElementById('profile-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('close-profile-modal-btn').addEventListener('click', () => {
+            document.getElementById('profile-modal').classList.add('hidden');
+        });
+
+        document.querySelectorAll('.preset-name-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const preset = btn.getAttribute('data-preset');
+                saveUserProfile(preset);
+            });
+        });
+
+        document.getElementById('save-profile-btn').addEventListener('click', () => {
+            const val = document.getElementById('custom-name-input').value;
+            if (val.trim()) {
+                saveUserProfile(val);
+            }
+        });
+
+        // Basic HTML Escaping
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =====================================================================
+        // TAB NAVIGATION & PURE SVG/CSS STATISTICS ENGINE
+        // =====================================================================
+        window.switchTab = function(tabName) {
+            activeTab = tabName;
+            const dailyView = document.getElementById('view-daily');
+            const statsView = document.getElementById('view-stats');
+            const dailyBtn = document.getElementById('nav-tab-daily');
+            const statsBtn = document.getElementById('nav-tab-stats');
+
+            if (tabName === 'daily') {
+                dailyView.classList.remove('hidden');
+                statsView.classList.add('hidden');
+                dailyBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-amber-500 text-white shadow-xs transition";
+                statsBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition";
+            } else {
+                dailyView.classList.add('hidden');
+                statsView.classList.remove('hidden');
+                statsBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm bg-stone-900 text-white shadow-xs transition";
+                dailyBtn.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-bold text-sm text-stone-600 hover:bg-stone-100 transition";
+                // Scroll smoothly to top of stats view and render immediately
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                loadStatistics();
+            }
+        };
+
+        window.setStatsRange = function(rangeVal) {
+            selectedStatsRange = rangeVal;
+            document.querySelectorAll('.stats-range-btn').forEach(btn => {
+                btn.className = "stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs text-stone-500 hover:bg-stone-100 transition";
+            });
+            const activeBtn = document.getElementById(`range-btn-${rangeVal}`);
+            if (activeBtn) {
+                activeBtn.className = "stats-range-btn py-2 px-1 rounded-xl font-display font-bold text-xs bg-stone-900 text-white shadow-2xs transition";
+            }
+            loadStatistics();
+        };
+
+        window.toggleSampleStatsPreview = function() {
+            isSamplePreviewMode = !isSamplePreviewMode;
+            const banner = document.getElementById('sample-stats-banner');
+            const toggleBtn = document.getElementById('toggle-demo-stats-btn');
+
+            if (isSamplePreviewMode) {
+                banner.classList.remove('hidden');
+                toggleBtn.textContent = "Real Logs";
+                toggleBtn.className = "px-2.5 py-1.5 rounded-xl bg-stone-900 text-white font-display font-bold text-[11px] transition";
+            } else {
+                banner.classList.add('hidden');
+                toggleBtn.textContent = "Preview Sample";
+                toggleBtn.className = "px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition";
+            }
+            loadStatistics();
+        };
+
+        function parseDateKeyLocal(dateKey) {
+            const [y, m, d] = dateKey.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        // Deterministic realistic 14-day sample dataset for previewing visualizations
+        function generateSampleDocsByDate() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const docs = {};
+
+            const patterns = [
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate everything', p1: 'Husband', p2: 'Wife' },
+                { b: 1, d: 1, sb: 0, sd: 1, b1: 1, b2: 1, b3: 0, b4: 1, w: 1, nB: 'Refused', nD: 'Ate everything', p1: 'Wife', p2: 'Husband' },
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate half', nD: 'Ate everything', p1: 'Husband', p2: 'Husband' },
+                { b: 1, d: 1, sb: 1, sd: 0, b1: 1, b2: 1, b3: 0, b4: 0, w: 0, nB: 'Ate everything', nD: 'Picked at it', p1: 'Wife', p2: 'Wife' },
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 0, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate half', p1: 'Husband', p2: 'Wife' },
+                { b: 1, d: 1, sb: 0, sd: 1, b1: 1, b2: 1, b3: 0, b4: 1, w: 1, nB: 'Picked at it', nD: 'Ate everything', p1: 'Wife', p2: 'Husband' },
+                { b: 1, d: 1, sb: 1, sd: 1, b1: 1, b2: 1, b3: 1, b4: 1, w: 1, nB: 'Ate everything', nD: 'Ate everything', p1: 'Husband', p2: 'Wife' }
+            ];
+
+            for (let i = 0; i < 14; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const dk = getDateKey(d);
+                const pat = patterns[i % patterns.length];
+
+                docs[dk] = {
+                    date: dk,
+                    tasks: {
+                        breakfastFed: { done: Boolean(pat.b), by: pat.p1 },
+                        dinnerFed: { done: Boolean(pat.d), by: pat.p2 },
+                        stannyBreakfast: { done: Boolean(pat.sb), by: pat.p1 },
+                        stannyDinner: { done: Boolean(pat.sd), by: pat.p2 },
+                        blueDrop1: { done: Boolean(pat.b1), by: pat.p1 },
+                        blueDrop2: { done: Boolean(pat.b2), by: pat.p2 },
+                        blueDrop3: { done: Boolean(pat.b3), by: pat.p1 },
+                        blueDrop4: { done: Boolean(pat.b4), by: pat.p2 },
+                        whiteDrop1: { done: Boolean(pat.w), by: pat.p1 }
+                    },
+                    notes: {
+                        stannyBreakfastNote: pat.nB,
+                        stannyDinnerNote: pat.nD
+                    }
+                };
+            }
+            return docs;
+        }
+
+        window.loadStatistics = async function() {
+            if (!currentUser || !activeHouseholdHash) return;
+
+            const refreshIcon = document.getElementById('stats-refresh-icon');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+            try {
+                let docsByDate = {};
+                const prefix = `${activeHouseholdHash}_`;
+
+                if (isSamplePreviewMode) {
+                    docsByDate = generateSampleDocsByDate();
+                } else {
+                    // Merge local cached docs first so any offline updates appear immediately
+                    const localStore = getLocalDocsStore();
+                    Object.keys(localStore).forEach(docId => {
+                        if (docId.startsWith(prefix)) {
+                            const dateStr = localStore[docId].date || docId.replace(prefix, '');
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                                docsByDate[dateStr] = localStore[docId];
+                            }
+                        }
+                    });
+
+                    // Overlay live Firestore records if cloud sync is enabled
+                    if (useCloudSync && db) {
+                        const careCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'dailyCare');
+                        const snapshot = await getDocs(careCollectionRef);
+                        snapshot.forEach(docSnap => {
+                            const data = docSnap.data();
+                            if (docSnap.id.startsWith(prefix) || data.householdHash === activeHouseholdHash) {
+                                const dateStr = data.date || docSnap.id.replace(prefix, '');
+                                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                                    docsByDate[dateStr] = data;
+                                    saveLocalDoc(docSnap.id, data);
+                                }
+                            }
+                        });
+                    }
+                }
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const todayKey = getDateKey(today);
+
+                let targetDateKeys = [];
+                if (selectedStatsRange === 'all') {
+                    const existingKeys = Object.keys(docsByDate).filter(k => k <= todayKey).sort();
+                    if (existingKeys.length === 0) {
+                        targetDateKeys = [todayKey];
+                    } else {
+                        let cursor = parseDateKeyLocal(existingKeys[0]);
+                        while (cursor <= today) {
+                            targetDateKeys.push(getDateKey(cursor));
+                            cursor.setDate(cursor.getDate() + 1);
+                        }
+                    }
+                } else {
+                    const numDays = parseInt(selectedStatsRange, 10);
+                    for (let i = numDays - 1; i >= 0; i--) {
+                        const d = new Date(today);
+                        d.setDate(today.getDate() - i);
+                        targetDateKeys.push(getDateKey(d));
+                    }
+                }
+
+                computeAndRenderStats(targetDateKeys, docsByDate);
+            } catch (err) {
+                console.error("Statistics calculation error:", err);
+                showToast("Could not refresh statistics", false);
+            } finally {
+                if (refreshIcon) {
+                    setTimeout(() => refreshIcon.classList.remove('animate-spin'), 300);
+                }
+            }
+        };
+
+        // Helper to set SVG Circular Ring offset (radius = 40 -> circumference = 251.33)
+        function setSvgRingProgress(circleId, percentage) {
+            const circle = document.getElementById(circleId);
+            if (!circle) return;
+            const circumference = 251.33;
+            const clamped = Math.max(0, Math.min(100, percentage));
+            const offset = circumference - (clamped / 100) * circumference;
+            circle.style.strokeDashoffset = String(offset.toFixed(2));
+        }
+
+        function computeAndRenderStats(dateKeys, docsByDate) {
+            const totalDays = dateKeys.length;
+            const firstDate = parseDateKeyLocal(dateKeys[0]);
+            const lastDate = parseDateKeyLocal(dateKeys[dateKeys.length - 1]);
+
+            const fmtShort = (d) => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+            document.getElementById('stats-period-subtitle').textContent =
+                `${totalDays} ${totalDays === 1 ? 'day' : 'days'} (${fmtShort(firstDate)} – ${fmtShort(lastDate)})`;
+
+            let breakfastFedCount = 0;
+            let dinnerFedCount = 0;
+            let stannyBreakfastCount = 0;
+            let stannyDinnerCount = 0;
+
+            const noteCounts = {
+                everything: 0,
+                half: 0,
+                picked: 0,
+                refused: 0
+            };
+
+            let blue1Count = 0;
+            let blue2Count = 0;
+            let blue3Count = 0;
+            let blue4Count = 0;
+            let white1Count = 0;
+
+            dateKeys.forEach(dk => {
+                const docData = docsByDate[dk] || {};
+                const tasks = docData.tasks || {};
+                const notes = docData.notes || {};
+
+                if (tasks.breakfastFed?.done) breakfastFedCount++;
+                if (tasks.dinnerFed?.done) dinnerFedCount++;
+                if (tasks.stannyBreakfast?.done) stannyBreakfastCount++;
+                if (tasks.stannyDinner?.done) stannyDinnerCount++;
+
+                if (tasks.blueDrop1?.done) blue1Count++;
+                if (tasks.blueDrop2?.done) blue2Count++;
+                if (tasks.blueDrop3?.done) blue3Count++;
+                if (tasks.blueDrop4?.done) blue4Count++;
+                if (tasks.whiteDrop1?.done) white1Count++;
+
+                [notes.stannyBreakfastNote, notes.stannyDinnerNote].forEach(n => {
+                    if (!n) return;
+                    const lower = n.toLowerCase();
+                    if (lower.includes('everything')) noteCounts.everything++;
+                    else if (lower.includes('half')) noteCounts.half++;
+                    else if (lower.includes('picked')) noteCounts.picked++;
+                    else if (lower.includes('refused')) noteCounts.refused++;
+                });
+            });
+
+            // 1. Eating Consistency & SVG Rings
+            const expectedMeals = totalDays * 2;
+            const totalMealsFed = breakfastFedCount + dinnerFedCount;
+            const mealsPct = expectedMeals > 0 ? Math.round((totalMealsFed / expectedMeals) * 100) : 0;
+
+            const totalStannyAte = stannyBreakfastCount + stannyDinnerCount;
+            const stannyPct = expectedMeals > 0 ? Math.round((totalStannyAte / expectedMeals) * 100) : 0;
+            const stannyAmPct = totalDays > 0 ? Math.round((stannyBreakfastCount / totalDays) * 100) : 0;
+            const stannyPmPct = totalDays > 0 ? Math.round((stannyDinnerCount / totalDays) * 100) : 0;
+
+            setSvgRingProgress('ring-meals-circle', mealsPct);
+            document.getElementById('stat-meals-pct').textContent = `${mealsPct}%`;
+            document.getElementById('stat-meals-count').textContent = `${totalMealsFed} / ${expectedMeals} meals`;
+            document.getElementById('stat-meals-split').textContent = `AM: ${breakfastFedCount}/${totalDays} • PM: ${dinnerFedCount}/${totalDays}`;
+
+            setSvgRingProgress('ring-stanny-circle', stannyPct);
+            document.getElementById('stat-stanny-pct').textContent = `${stannyPct}%`;
+            document.getElementById('stat-stanny-summary').textContent = `${totalStannyAte} / ${expectedMeals} meals`;
+
+            document.getElementById('stat-stanny-am-count').textContent = `${stannyBreakfastCount}/${totalDays}`;
+            document.getElementById('stat-stanny-am-pct').textContent = `${stannyAmPct}%`;
+            document.getElementById('bar-stanny-am').style.width = `${stannyAmPct}%`;
+
+            document.getElementById('stat-stanny-pm-count').textContent = `${stannyDinnerCount}/${totalDays}`;
+            document.getElementById('stat-stanny-pm-pct').textContent = `${stannyPmPct}%`;
+            document.getElementById('bar-stanny-pm').style.width = `${stannyPmPct}%`;
+            // 2. Benny's Droppies Adherence (4x/day Blue Droppies)
+            const expectedBlue = totalDays * 4;
+            const givenBlue = blue1Count + blue2Count + blue3Count + blue4Count;
+            const missedBlue = Math.max(0, expectedBlue - givenBlue);
+            const bluePct = expectedBlue > 0 ? Math.round((givenBlue / expectedBlue) * 100) : 0;
+
+            document.getElementById('stat-blue-pct').textContent = `${bluePct}%`;
+            document.getElementById('stat-blue-bar').style.width = `${bluePct}%`;
+            document.getElementById('stat-blue-given').textContent = `${givenBlue} / ${expectedBlue} doses given`;
+
+            const blueMissedBadge = document.getElementById('stat-blue-missed');
+            blueMissedBadge.textContent = `${missedBlue} missed`;
+            if (missedBlue === 0) {
+                blueMissedBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800";
+            } else if (missedBlue <= 2) {
+                blueMissedBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800";
+            } else {
+                blueMissedBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800";
+            }
+
+            const b1Pct = totalDays > 0 ? Math.round((blue1Count / totalDays) * 100) : 0;
+            const b2Pct = totalDays > 0 ? Math.round((blue2Count / totalDays) * 100) : 0;
+            const b3Pct = totalDays > 0 ? Math.round((blue3Count / totalDays) * 100) : 0;
+            const b4Pct = totalDays > 0 ? Math.round((blue4Count / totalDays) * 100) : 0;
+
+            document.getElementById('stat-blue1-count').textContent = `${blue1Count}/${totalDays}`;
+            document.getElementById('stat-blue1-pct').textContent = `${b1Pct}%`;
+            document.getElementById('bar-blue1').style.width = `${b1Pct}%`;
+
+            document.getElementById('stat-blue2-count').textContent = `${blue2Count}/${totalDays}`;
+            document.getElementById('stat-blue2-pct').textContent = `${b2Pct}%`;
+            document.getElementById('bar-blue2').style.width = `${b2Pct}%`;
+
+            document.getElementById('stat-blue3-count').textContent = `${blue3Count}/${totalDays}`;
+            document.getElementById('stat-blue3-pct').textContent = `${b3Pct}%`;
+            document.getElementById('bar-blue3').style.width = `${b3Pct}%`;
+
+            document.getElementById('stat-blue4-count').textContent = `${blue4Count}/${totalDays}`;
+            document.getElementById('stat-blue4-pct').textContent = `${b4Pct}%`;
+            document.getElementById('bar-blue4').style.width = `${b4Pct}%`;
+
+            // Highlight most-missed blue drop slot
+            const slots = [
+                { name: 'Morning #1', missed: totalDays - blue1Count, barEl: document.getElementById('bar-blue1'), labelEl: document.getElementById('label-slot-blue1') },
+                { name: 'Midday #2', missed: totalDays - blue2Count, barEl: document.getElementById('bar-blue2'), labelEl: document.getElementById('label-slot-blue2') },
+                { name: 'Afternoon #3', missed: totalDays - blue3Count, barEl: document.getElementById('bar-blue3'), labelEl: document.getElementById('label-slot-blue3') },
+                { name: 'Evening #4', missed: totalDays - blue4Count, barEl: document.getElementById('bar-blue4'), labelEl: document.getElementById('label-slot-blue4') }
+            ];
+            const maxMissed = Math.max(...slots.map(s => s.missed));
+            slots.forEach(s => {
+                if (maxMissed > 0 && s.missed === maxMissed) {
+                    s.barEl.className = "h-full bg-amber-500 rounded-full transition-all duration-500";
+                    s.labelEl.textContent = `${s.name} (Most missed)`;
+                    s.labelEl.className = "font-bold text-amber-800";
+                } else {
+                    s.barEl.className = "h-full bg-blue-500 rounded-full transition-all duration-500";
+                    s.labelEl.textContent = s.name;
+                    s.labelEl.className = "font-semibold text-stone-700";
+                }
+            });
+
+            const insightTextEl = document.getElementById('stat-blue-insight-text');
+            if (missedBlue === 0) {
+                insightTextEl.textContent = "Zero missed Blue Droppies in this period!";
+            } else {
+                const topMissedSlots = slots.filter(s => s.missed === maxMissed).map(s => s.name);
+                insightTextEl.textContent = `Most frequently missed: ${topMissedSlots.join(' & ')} (${maxMissed} missed)`;
+            }
+
+            // White Droppy
+            const expectedWhite = totalDays;
+            const missedWhite = Math.max(0, expectedWhite - white1Count);
+            const whitePct = expectedWhite > 0 ? Math.round((white1Count / expectedWhite) * 100) : 0;
+
+            document.getElementById('stat-white-pct').textContent = `${whitePct}%`;
+            document.getElementById('stat-white-bar').style.width = `${whitePct}%`;
+            document.getElementById('stat-white-given').textContent = `${white1Count} / ${expectedWhite} days given`;
+
+            const whiteMissedBadge = document.getElementById('stat-white-missed');
+            whiteMissedBadge.textContent = `${missedWhite} missed`;
+            if (missedWhite === 0) {
+                whiteMissedBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800";
+            } else if (missedWhite <= 2) {
+                whiteMissedBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800";
+            } else {
+                whiteMissedBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800";
+            }
+
+            // 3. Render Daily Consistency Grid
+            renderDailyConsistencyGrid([...dateKeys].reverse(), docsByDate);
+        }
+
+        function renderDailyConsistencyGrid(reversedDateKeys, docsByDate) {
+            const container = document.getElementById('stats-daily-grid');
+            if (reversedDateKeys.length === 0) {
+                container.innerHTML = `<div class="py-6 text-center text-xs text-stone-400">No days in range.</div>`;
+                return;
+            }
+
+            const pillBadge = (done, total) => {
+                if (done >= total) {
+                    return `<span class="inline-flex items-center justify-center min-w-[34px] px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">${done}/${total}</span>`;
+                } else if (done > 0) {
+                    return `<span class="inline-flex items-center justify-center min-w-[34px] px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${done}/${total}</span>`;
+                } else {
+                    return `<span class="inline-flex items-center justify-center min-w-[34px] px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">0/${total}</span>`;
+                }
+            };
+
+            container.innerHTML = reversedDateKeys.map(dk => {
+                const d = parseDateKeyLocal(dk);
+                const label = isToday(d)
+                    ? 'Today'
+                    : isYesterday(d)
+                        ? 'Yesterday'
+                        : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+
+                const tasks = docsByDate[dk]?.tasks || {};
+                const meals = (tasks.breakfastFed?.done ? 1 : 0) + (tasks.dinnerFed?.done ? 1 : 0);
+                const stanny = (tasks.stannyBreakfast?.done ? 1 : 0) + (tasks.stannyDinner?.done ? 1 : 0);
+                const blue = (tasks.blueDrop1?.done ? 1 : 0) + (tasks.blueDrop2?.done ? 1 : 0) + (tasks.blueDrop3?.done ? 1 : 0) + (tasks.blueDrop4?.done ? 1 : 0);
+                const white = tasks.whiteDrop1?.done ? 1 : 0;
+
+                return `
+                    <div onclick="jumpToSpecificDate('${dk}')" class="grid grid-cols-12 gap-1 items-center py-2.5 px-2 hover:bg-stone-50 active:bg-stone-100 rounded-xl cursor-pointer transition">
+                        <div class="col-span-4 text-xs font-semibold text-stone-800 truncate pr-1">${label}</div>
+                        <div class="col-span-2 text-center">${pillBadge(meals, 2)}</div>
+                        <div class="col-span-2 text-center">${pillBadge(stanny, 2)}</div>
+                        <div class="col-span-2 text-center">${pillBadge(blue, 4)}</div>
+                        <div class="col-span-2 text-center">${pillBadge(white, 1)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.jumpToSpecificDate = function(dateKey) {
+            if (isSamplePreviewMode) {
+                isSamplePreviewMode = false;
+                document.getElementById('sample-stats-banner').classList.add('hidden');
+                const toggleBtn = document.getElementById('toggle-demo-stats-btn');
+                toggleBtn.textContent = "Preview Sample";
+                toggleBtn.className = "px-2.5 py-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 font-display font-bold text-[11px] transition";
+            }
+            selectedDate = parseDateKeyLocal(dateKey);
+            updateDateHeader();
+            subscribeToDate(selectedDate);
+            switchTab('daily');
+        };
+
+        // Start App
+        initApp();
+    </script>
+</body>
+</html>
